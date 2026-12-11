@@ -3,7 +3,9 @@ const authorizeRoles = (...roles) => {
   return (req, res, next) => {
     if (!req.user || !roles.includes(req.user.role)) {
       return res.status(403).json({
-        message: `Access denied: requires ${roles.join(' or ')} role`,
+        success: false,
+        message: 'You are not allowed to access this resource',
+        data: null,
       });
     }
     next();

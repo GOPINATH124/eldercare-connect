@@ -6,7 +6,12 @@ const dotenv = require('dotenv');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
 const testRoutes = require('./routes/testRoutes');
-const { errorHandler } = require('./middleware/errorMiddleware');
+const adminRoutes = require('./routes/adminRoutes');
+const elderRoutes = require('./routes/elderRoutes');
+const medicineRoutes = require('./routes/medicineRoutes');
+const logRoutes = require('./routes/logRoutes');
+const { startReminderJob } = require('./jobs/reminderJob');
+const errorHandler = require('./middleware/errorHandler');
 
 // Load environment variables from .env
 dotenv.config();
@@ -33,14 +38,27 @@ app.use('/api/auth', authRoutes);
 // Role-based access test routes
 app.use('/api/test', testRoutes);
 
+// Admin user management routes
+app.use('/api/admin', adminRoutes);
+
+// Elder profile routes
+app.use('/api/elders', elderRoutes);
+
+// Medicine schedule routes (nested under elder)
+app.use('/api/elders/:elderId/medicines', medicineRoutes);
+
+// Medicine logs and alerts routes
+app.use('/api', logRoutes);
+
 // Central error handler (must be after all routes)
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-// Start the server only after MongoDB connects
+// Start the server and reminder job only after MongoDB connects
 const startServer = async () => {
   await connectDB();
+  startReminderJob();
   app.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });

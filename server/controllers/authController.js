@@ -1,10 +1,11 @@
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
+const { validationResult } = require('express-validator');
 const User = require('../models/User');
 
-const ALLOWED_ROLES = ['family', 'caregiver', 'doctor', 'admin'];
+const PUBLIC_ROLES = ['family', 'caregiver', 'doctor'];
 
-// Helper to create a signed JWT valid for 7 days
+// Create a signed JWT valid for 7 days containing user id and role
 const generateToken = (user) => {
   return jwt.sign(
     { id: user._id, role: user.role },
@@ -13,44 +14,54 @@ const generateToken = (user) => {
   );
 };
 
-// Helper to format user data without exposing password
+// Format user object without exposing password
 const formatUser = (user) => ({
   id: user._id,
   name: user.name,
   email: user.email,
   phone: user.phone,
   role: user.role,
+  isActive: user.isActive,
   createdAt: user.createdAt,
 });
 
-// @desc    Register a new user
+// @desc    Register a new user (family, caregiver, or doctor only)
 // @route   POST /api/auth/register
-const register = async (req, res) => {
+const register = async (req, res, next) => {
   try {
-    const { name, email, password, phone, role } = req.body;
-
-    // Validate required fields
-    if (!name || !email || !password) {
-      return res.status(400).json({ message: 'Name, email, and password are required' });
-    }
-
-    if (password.length < 6) {
-      return res.status(400).json({ message: 'Password must be at least 6 characters' });
-    }
-
-    if (role && !ALLOWED_ROLES.includes(role)) {
+    // Check express-validator errors
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
       return res.status(400).json({
-        message: 'Invalid role. Must be family, caregiver, doctor, or admin',
+        success: false,
+        message: errors.array()[0].msg,
+        data: errors.array(),
       });
     }
 
-    // Check if email is already registered
-    const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
-    if (existingUser) {
-      return res.status(400).json({ message: 'Email is already registered' });
+    const { name, email, password, phone, role } = req.body;
+    const selectedRole = role || 'family';
+
+    // Reject admin or unknown roles on public registration
+    if (!PUBLIC_ROLES.includes(selectedRole)) {
+      return res.status(403).json({
+        success: false,
+        message: 'Only family, caregiver, and doctor roles are allowed to register',
+        data: null,
+      });
     }
 
-    // Hash password before saving
+    // Reject duplicate email
+    const existingUser = await User.findOne({ email: email.toLowerCase().trim() });
+    if (existingUser) {
+      return res.status(400).json({
+        success: false,
+        message: 'Email is already registered',
+        data: null,
+      });
+    }
+
+    // Hash password with bcrypt before saving
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
@@ -59,60 +70,92 @@ const register = async (req, res) => {
       email: email.toLowerCase().trim(),
       password: hashedPassword,
       phone: phone ? phone.trim() : '',
-      role: role || 'family',
+      role: selectedRole,
     });
 
     const token = generateToken(user);
 
     return res.status(201).json({
+      success: true,
       message: 'User registered successfully',
-      token,
-      user: formatUser(user),
+      data: {
+        token,
+        user: formatUser(user),
+      },
     });
   } catch (error) {
-    return res.status(500).json({ message: 'Server error during registration' });
+    next(error);
   }
 };
 
-// @desc    Login user and return JWT
+// @desc    Login user and return 7-day JWT
 // @route   POST /api/auth/login
-const login = async (req, res) => {
+const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({ message: 'Email and password are required' });
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) {
+      return res.status(400).json({
+        success: false,
+        message: errors.array()[0].msg,
+        data: errors.array(),
+      });
     }
+
+    const { email, password } = req.body;
 
     const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
-      return res.status(401).json({ message: 'Invalid email or password' });
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password',
+        data: null,
+      });
     }
 
-    // Compare entered password with stored hash
+    // Reject inactive accounts
+    if (!user.isActive) {
+      return res.status(403).json({
+        success: false,
+        message: 'Account is inactive. Please contact admin.',
+        data: null,
+      });
+    }
+
+    // Compare entered password with stored bcrypt hash
     const isMatch = await bcrypt.compare(password, user.password);
     if (!isMatch) {
-      return res.status(401).json({ message: 'Invalid email or password' });
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid email or password',
+        data: null,
+      });
     }
 
     const token = generateToken(user);
 
     return res.status(200).json({
+      success: true,
       message: 'Login successful',
-      token,
-      user: formatUser(user),
+      data: {
+        token,
+        user: formatUser(user),
+      },
     });
   } catch (error) {
-    return res.status(500).json({ message: 'Server error during login' });
+    next(error);
   }
 };
 
 // @desc    Get currently logged-in user
 // @route   GET /api/auth/me
-const getMe = async (req, res) => {
+const me = async (req, res) => {
   return res.status(200).json({
-    user: formatUser(req.user),
+    success: true,
+    message: 'User profile fetched successfully',
+    data: {
+      user: formatUser(req.user),
+    },
   });
 };
 
-module.exports = { register, login, getMe };
+module.exports = { register, login, me };

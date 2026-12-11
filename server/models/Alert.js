@@ -1,0 +1,42 @@
+const mongoose = require('mongoose');
+
+// Stores rule-based alerts (missed doses, inactivity, SOS, vitals)
+const alertSchema = new mongoose.Schema(
+  {
+    elder: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Elder',
+      required: true,
+    },
+    type: {
+      type: String,
+      enum: ['missed_dose', 'inactivity', 'sos', 'vitals'],
+      required: true,
+    },
+    message: {
+      type: String,
+      required: true,
+      trim: true,
+    },
+    severity: {
+      type: String,
+      enum: ['low', 'medium', 'high'],
+      default: 'medium',
+    },
+    status: {
+      type: String,
+      enum: ['open', 'acknowledged', 'resolved'],
+      default: 'open',
+    },
+    relatedLog: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'MedicineLog',
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+module.exports = mongoose.model('Alert', alertSchema);

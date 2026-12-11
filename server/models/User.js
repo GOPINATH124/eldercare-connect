@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// User schema for all 4 platform roles
+// User schema for Family Member, Caregiver, Doctor, and Admin
 const userSchema = new mongoose.Schema(
   {
     name: {
@@ -30,9 +30,13 @@ const userSchema = new mongoose.Schema(
       enum: ['family', 'caregiver', 'doctor', 'admin'],
       default: 'family',
     },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
   },
   {
-    // Automatically add createdAt and updatedAt fields
+    // Automatically manage createdAt and updatedAt
     timestamps: true,
   }
 );

@@ -1,0 +1,43 @@
+const mongoose = require('mongoose');
+
+// Tracks each scheduled medicine dose for an elder
+const medicineLogSchema = new mongoose.Schema(
+  {
+    medicine: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Medicine',
+      required: true,
+    },
+    elder: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Elder',
+      required: true,
+    },
+    scheduledTime: {
+      type: Date,
+      required: true,
+    },
+    status: {
+      type: String,
+      enum: ['pending', 'taken', 'missed'],
+      default: 'pending',
+    },
+    takenAt: {
+      type: Date,
+      default: null,
+    },
+    markedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+  },
+  {
+    timestamps: true,
+  }
+);
+
+// Prevent duplicate logs for the same medicine at the same scheduledTime
+medicineLogSchema.index({ medicine: 1, scheduledTime: 1 }, { unique: true });
+
+module.exports = mongoose.model('MedicineLog', medicineLogSchema);
