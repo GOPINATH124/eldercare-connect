@@ -4,8 +4,8 @@
   min-height: 52px;
   padding: 0 var(--sp-5);
   background-color: var(--paper);
-  color: var(--chilli);
-  border: 1.5px solid var(--chilli);
+  color: var(--kumkum);
+  border: 1.5px solid var(--kumkum);
   border-radius: var(--r-input);
   font-family: var(--font-heading);
   font-size: var(--text-base);
@@ -20,7 +20,7 @@
   top: 0;
   left: 0;
   bottom: 0;
-  background-color: var(--chilli);
+  background-color: var(--kumkum);
   z-index: 0;
 }
 

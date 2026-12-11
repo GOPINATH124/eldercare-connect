@@ -1,10 +1,19 @@
 .sheet {
   background-color: var(--paper);
-  border-top: 1.5px solid var(--ink);
+  border-top: 10px solid var(--teal-deep);
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   border-left: 1px solid var(--line);
   border-radius: var(--r-sheet);
+}
+
+.korvaiLine {
+  height: 2px;
+  width: 100%;
+  background-color: var(--zari);
+}
+
+.inner {
   padding: var(--sp-5);
 }
 

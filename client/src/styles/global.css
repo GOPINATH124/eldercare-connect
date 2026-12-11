@@ -8,7 +8,7 @@ html,
 body {
   margin: 0;
   padding: 0;
-  background-color: var(--chalk);
+  background-color: var(--jasmine);
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--text-base);
@@ -31,9 +31,13 @@ p {
   max-width: 70ch;
 }
 
+a {
+  color: var(--river);
+}
+
 /* Visible keyboard focus ring across all interactive elements */
 :focus-visible {
-  outline: 3px solid var(--peacock);
+  outline: 3px solid var(--river);
   outline-offset: 2px;
 }
 

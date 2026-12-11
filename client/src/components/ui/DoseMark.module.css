@@ -19,8 +19,8 @@
 }
 
 .taken {
-  background-color: var(--neem);
-  border: 2px solid var(--neem);
+  background-color: var(--teal);
+  border: 2px solid var(--teal);
   color: var(--paper);
 }
 
@@ -32,13 +32,13 @@
 
 .due_soon {
   background-color: var(--paper);
-  border: 2.5px solid var(--turmeric);
+  border: 2.5px solid var(--zari);
   color: var(--ink);
 }
 
 .missed {
-  background-color: var(--chilli);
-  border: 2px solid var(--chilli);
+  background-color: var(--kumkum);
+  border: 2px solid var(--kumkum);
   color: var(--paper);
 }
 

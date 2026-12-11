@@ -1,3 +1,8 @@
+.shell {
+  min-height: 100vh;
+  background-color: var(--jasmine);
+}
+
 .page {
   max-width: 960px;
   margin: 0 auto;
@@ -7,14 +12,9 @@
   gap: var(--sp-6);
 }
 
-.topBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-4);
+.intro {
   padding-bottom: var(--sp-4);
-  border-bottom: 1.5px solid var(--ink);
+  border-bottom: 1px solid var(--line);
 }
 
 .title {
@@ -38,11 +38,54 @@
   border-bottom: 1px solid var(--line);
 }
 
+.swatchRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+}
+
+.swatchItem {
+  display: flex;
+  flex-direction: column;
+  width: 112px;
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.swatchColor {
+  height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+
+.swatchMeta {
+  padding: var(--sp-2);
+  display: flex;
+  flex-direction: column;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.swatchName {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.swatchHex {
+  color: var(--ink-soft);
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--sp-4);
+}
+
+.bannerStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
 }
 
 .stack {
@@ -54,6 +97,6 @@
 
 .statusNote {
   font-size: 15px;
-  color: var(--neem);
+  color: var(--teal-deep);
   font-weight: 600;
 }

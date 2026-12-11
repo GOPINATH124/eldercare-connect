@@ -1,14 +1,15 @@
 :root {
-  /* Palette */
-  --chalk: #F2F5F3;
+  /* Korvai & Jasmine Palette */
+  --jasmine: #F7F8F5;
   --paper: #FFFFFF;
-  --ink: #1B2A28;
-  --ink-soft: #54635F;
-  --line: #CBD5D1;
-  --neem: #2E6B4E;
-  --turmeric: #E0A526;
-  --chilli: #C5352B;
-  --peacock: #1F6E8C;
+  --ink: #14282B;
+  --ink-soft: #4F6467;
+  --line: #C9D6D4;
+  --teal-deep: #0B4F55;
+  --teal: #1E7F7A;
+  --zari: #D4A12A;
+  --kumkum: #B3202A;
+  --river: #2B6CA3;
 
   /* Typography */
   --font-heading: 'Anek Tamil', 'Noto Sans Tamil', system-ui, sans-serif;

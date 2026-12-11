@@ -22,28 +22,46 @@
 }
 
 .high {
-  border-left-color: var(--chilli);
+  border-left-color: var(--kumkum);
+}
+
+.high .badge {
+  background-color: var(--kumkum);
+  color: var(--paper);
 }
 
 .medium {
-  border-left-color: var(--turmeric);
+  border-left-color: var(--zari);
+}
+
+.medium .badge {
+  background-color: var(--zari);
+  color: var(--ink);
 }
 
 .info {
-  border-left-color: var(--peacock);
+  border-left-color: var(--river);
+}
+
+.info .badge {
+  background-color: var(--river);
+  color: var(--paper);
 }
 
 .content {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: var(--sp-1);
 }
 
 .badge {
+  display: inline-block;
+  padding: 2px var(--sp-2);
   font-family: var(--font-heading);
   font-size: 14px;
   font-weight: 700;
-  color: var(--ink);
+  border-radius: var(--r-input);
 }
 
 .message {

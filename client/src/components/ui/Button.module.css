@@ -18,13 +18,13 @@
 }
 
 .primary {
-  background-color: var(--neem);
-  border-color: var(--neem);
+  background-color: var(--teal-deep);
+  border-color: var(--teal-deep);
   color: var(--paper);
 }
 
 .primary:hover:not(:disabled) {
-  background-color: #24573f;
+  background-color: #083d42;
 }
 
 .secondary {
@@ -34,15 +34,15 @@
 }
 
 .secondary:hover:not(:disabled) {
-  background-color: var(--chalk);
+  background-color: var(--jasmine);
 }
 
 .danger {
-  background-color: var(--chilli);
-  border-color: var(--chilli);
+  background-color: var(--kumkum);
+  border-color: var(--kumkum);
   color: var(--paper);
 }
 
 .danger:hover:not(:disabled) {
-  background-color: #a52b22;
+  background-color: #931922;
 }

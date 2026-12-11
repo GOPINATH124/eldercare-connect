@@ -1,0 +1,116 @@
+.shell {
+  min-height: 100vh;
+  background-color: var(--jasmine);
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  flex: 1;
+  padding: var(--sp-6) var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 520px;
+}
+
+.heading {
+  font-size: var(--text-lg);
+  margin-bottom: var(--sp-4);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.toggleBtn {
+  min-height: 48px;
+  padding: 0 var(--sp-3);
+  background-color: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-input);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.formError {
+  padding: var(--sp-3);
+  border: 1px solid var(--kumkum);
+  border-left: 4px solid var(--kumkum);
+  background-color: var(--paper);
+  color: var(--kumkum);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.switchRow {
+  font-size: var(--text-base);
+  color: var(--ink-soft);
+}
+
+.link {
+  color: var(--river);
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.roleFieldset {
+  border: 1px solid var(--line);
+  padding: var(--sp-3) var(--sp-4);
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.roleLegend {
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--ink);
+  padding: 0 var(--sp-1);
+}
+
+.roleOption {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  cursor: pointer;
+}
+
+.roleRadio {
+  width: 20px;
+  height: 20px;
+  margin-top: 4px;
+  accent-color: var(--teal-deep);
+  flex-shrink: 0;
+}
+
+.roleTitle {
+  display: block;
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.roleDesc {
+  display: block;
+  font-size: 15px;
+  color: var(--ink-soft);
+}

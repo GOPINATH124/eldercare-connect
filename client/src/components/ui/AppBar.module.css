@@ -1,0 +1,30 @@
+.appBar {
+  width: 100%;
+  background-color: var(--teal-deep);
+  color: var(--paper);
+  border-bottom: 2px solid var(--zari);
+}
+
+.inner {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.brand {
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: 700;
+  color: var(--paper);
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
