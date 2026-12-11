@@ -15,6 +15,8 @@ const logRoutes = require('./routes/logRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const vitalRoutes = require('./routes/vitalRoutes');
 const alertRoutes = require('./routes/alertRoutes');
+const appointmentRoutes = require('./routes/appointmentRoutes');
+const messageRoutes = require('./routes/messageRoutes');
 const { startReminderJob } = require('./jobs/reminderJob');
 const { startInactivityJob } = require('./jobs/inactivityJob');
 const errorHandler = require('./middleware/errorHandler');
@@ -62,6 +64,10 @@ app.use('/api', vitalRoutes);
 
 // Real-time SOS and alert management routes
 app.use('/api', alertRoutes);
+
+// Doctor appointments and family chat/notes routes
+app.use('/api', appointmentRoutes);
+app.use('/api', messageRoutes);
 
 // Central error handler (must be after all routes)
 app.use(errorHandler);
