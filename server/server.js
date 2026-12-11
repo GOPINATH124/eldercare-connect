@@ -17,6 +17,7 @@ const vitalRoutes = require('./routes/vitalRoutes');
 const alertRoutes = require('./routes/alertRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const messageRoutes = require('./routes/messageRoutes');
+const summaryRoutes = require('./routes/summaryRoutes');
 const { startReminderJob } = require('./jobs/reminderJob');
 const { startInactivityJob } = require('./jobs/inactivityJob');
 const errorHandler = require('./middleware/errorHandler');
@@ -68,6 +69,9 @@ app.use('/api', alertRoutes);
 // Doctor appointments and family chat/notes routes
 app.use('/api', appointmentRoutes);
 app.use('/api', messageRoutes);
+
+// AI daily summary route
+app.use('/api', summaryRoutes);
 
 // Central error handler (must be after all routes)
 app.use(errorHandler);
