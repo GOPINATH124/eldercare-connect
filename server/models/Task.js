@@ -52,4 +52,7 @@ const taskSchema = new mongoose.Schema(
   }
 );
 
+// Index for 30-day task completion analytics
+taskSchema.index({ dueTime: -1 });
+
 module.exports = mongoose.model('Task', taskSchema);

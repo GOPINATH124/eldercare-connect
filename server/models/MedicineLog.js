@@ -40,4 +40,8 @@ const medicineLogSchema = new mongoose.Schema(
 // Prevent duplicate logs for the same medicine at the same scheduledTime
 medicineLogSchema.index({ medicine: 1, scheduledTime: 1 }, { unique: true });
 
+// Indexes for 30-day adherence and elder log queries
+medicineLogSchema.index({ scheduledTime: -1 });
+medicineLogSchema.index({ elder: 1, scheduledTime: -1 });
+
 module.exports = mongoose.model('MedicineLog', medicineLogSchema);

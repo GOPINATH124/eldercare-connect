@@ -4,6 +4,9 @@ const {
   createUser,
   getAllUsers,
   updateUserStatus,
+  getAllElders,
+  getAdminStats,
+  getAdherenceByElder,
 } = require('../controllers/adminController');
 const { protect } = require('../middleware/authMiddleware');
 const { authorizeRoles } = require('../middleware/roleMiddleware');
@@ -21,8 +24,14 @@ const createUserValidation = [
     .withMessage('Password must be at least 6 characters'),
 ];
 
+// User management routes
 router.post('/users', createUserValidation, createUser);
 router.get('/users', getAllUsers);
 router.put('/users/:id/status', updateUserStatus);
+
+// Elder overview and analytics routes
+router.get('/elders', getAllElders);
+router.get('/stats', getAdminStats);
+router.get('/stats/adherence-by-elder', getAdherenceByElder);
 
 module.exports = router;

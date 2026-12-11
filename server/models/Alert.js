@@ -57,4 +57,8 @@ const alertSchema = new mongoose.Schema(
   }
 );
 
+// Indexes for alert timeline and elder-scoped alert queries
+alertSchema.index({ createdAt: -1 });
+alertSchema.index({ elder: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Alert', alertSchema);
