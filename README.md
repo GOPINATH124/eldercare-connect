@@ -1,0 +1,75 @@
+# ElderCare Connect
+
+An Agentic AI Platform for Elderly Care Coordination with Tamil Voice-Call Medicine Reminders and a RAG-Based Health Records Assistant (Final-Year B.Tech IT Project).
+
+## Key Features
+- **Authentication & RBAC:** JWT login/register for `family`, `caregiver`, `doctor`, and `admin` roles.
+- **Elder Profiles:** Medical conditions, allergies, emergency contacts, and caregiver/doctor assignment.
+- **Medicine Scheduler & Rule-Based Reminders:** 24-hour `HH:mm` schedules with `node-cron` (`Asia/Kolkata`) creating `pending` logs and flagging `missed_dose` alerts after 30 minutes (no AI for alerts).
+- **Caregiver Tasks & Vitals:** Task assignment/check-ins and time-series vitals (`bp`, `sugar`, `pulse`, `weight`, `temperature`).
+- **Real-Time Alerts & SOS:** Socket.io live rooms (`elder:<elderId>`), SOS trigger with optional `nodemailer` email, and daily rule-based inactivity checks.
+- **Doctor Appointments & Family Chat:** Double-booking prevention, doctor notes, live family chat, and caregiver/doctor shift notes.
+- **AI Daily Summary (with Rule Fallback):** Gemini API summary in English (`en`) or Tamil (`ta`) with deterministic rule-based stats and fallback.
+- **Admin Analytics:** MongoDB aggregations for adherence rates, alerts per week, tasks completion, and user management.
+
+## Tech Stack
+- **Backend:** Node.js (CommonJS), Express, MongoDB Atlas (Mongoose), JWT, `bcryptjs`, `socket.io`, `node-cron`, `nodemailer`, `@google/genai`
+- **Frontend:** React (Vite), Tailwind CSS *(upcoming)*
+- **Testing:** Jest, Supertest, `mongodb-memory-server`
+
+---
+
+## Setup Steps (`/server`)
+1. Navigate to the server folder and install dependencies:
+   ```powershell
+   cd server
+   npm install
+   ```
+2. Create `server/.env` from `.env.example`:
+   ```powershell
+   copy .env.example .env
+   ```
+3. Fill in `server/.env`:
+   - `PORT=5000`
+   - `MONGO_URI=<your_mongodb_atlas_uri>`
+   - `JWT_SECRET=<any_long_random_secret>`
+   - `ADMIN_EMAIL=<your_admin_email>`
+   - `ADMIN_PASSWORD=<your_admin_password>`
+   - `GEMINI_API_KEY=<optional_gemini_key>`
+   - `GEMINI_MODEL=gemini-2.5-flash`
+4. Start the development server:
+   ```powershell
+   npm run dev
+   ```
+
+---
+
+## How to Seed Demo Data
+*(Refuses to run if `NODE_ENV=production`)*
+```powershell
+cd server
+npm run seed
+```
+
+### Demo Logins (Password for all: `Demo@1234`)
+| Role | Email |
+| :--- | :--- |
+| `admin` | `admin@eldercare.demo` |
+| `family` | `family1@eldercare.demo` |
+| `family` | `family2@eldercare.demo` |
+| `caregiver` | `caregiver1@eldercare.demo` |
+| `caregiver` | `caregiver2@eldercare.demo` |
+| `doctor` | `doctor@eldercare.demo` |
+
+---
+
+## How to Run Tests
+Tests use `mongodb-memory-server` and never touch your real Atlas database:
+```powershell
+cd server
+npm test
+```
+
+## API Documentation
+- Full endpoint & Socket.io reference: [server/API.md](server/API.md)
+- Postman Collection: [docs/ElderCare.postman_collection.json](docs/ElderCare.postman_collection.json)

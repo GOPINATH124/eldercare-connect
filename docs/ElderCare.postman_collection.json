@@ -1,0 +1,278 @@
+{
+  "info": {
+    "name": "ElderCare Connect API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" },
+    { "key": "elderId", "value": "" },
+    { "key": "medicineId", "value": "" },
+    { "key": "logId", "value": "" },
+    { "key": "taskId", "value": "" },
+    { "key": "vitalId", "value": "" },
+    { "key": "alertId", "value": "" },
+    { "key": "appointmentId", "value": "" },
+    { "key": "messageId", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/register",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Karthik\",\n  \"email\": \"karthik@example.com\",\n  \"password\": \"Demo@1234\",\n  \"phone\": \"9876543210\",\n  \"role\": \"family\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/auth/login",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"family1@eldercare.demo\",\n  \"password\": \"Demo@1234\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Me",
+          "request": { "method": "GET", "url": "{{baseUrl}}/api/auth/me" }
+        }
+      ]
+    },
+    {
+      "name": "Elders",
+      "item": [
+        {
+          "name": "Create Elder",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/elders",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Meenakshi\",\n  \"age\": 74,\n  \"gender\": \"female\",\n  \"address\": \"Chennai\",\n  \"conditions\": [\"Diabetes\"],\n  \"allergies\": []\n}"
+            }
+          }
+        },
+        { "name": "List Elders", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders" } },
+        { "name": "Get Elder", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}" } },
+        {
+          "name": "Update Elder",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"age\": 75\n}" }
+          }
+        },
+        { "name": "Delete Elder", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/elders/{{elderId}}" } },
+        {
+          "name": "Assign Caregiver",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}/assign-caregiver",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"caregiverId\": \"\"\n}" }
+          }
+        },
+        {
+          "name": "Assign Doctor",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}/assign-doctor",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"doctorId\": \"\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Medicines & Logs",
+      "item": [
+        {
+          "name": "Add Medicine",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}/medicines",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Metformin 500mg\",\n  \"dosage\": \"1 tablet\",\n  \"times\": [\"08:00\", \"20:00\"],\n  \"startDate\": \"2026-01-01\"\n}"
+            }
+          }
+        },
+        { "name": "List Medicines", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/medicines?active=true" } },
+        { "name": "Get Medicine", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/medicines/{{medicineId}}" } },
+        {
+          "name": "Update Medicine",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}/medicines/{{medicineId}}",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"dosage\": \"2 tablets\"\n}" }
+          }
+        },
+        { "name": "Delete Medicine", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/elders/{{elderId}}/medicines/{{medicineId}}" } },
+        { "name": "Get Elder Logs", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/logs" } },
+        { "name": "Mark Log Taken", "request": { "method": "PUT", "url": "{{baseUrl}}/api/logs/{{logId}}/taken" } }
+      ]
+    },
+    {
+      "name": "Tasks",
+      "item": [
+        {
+          "name": "Create Task",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}/tasks",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Evening walk\",\n  \"assignedTo\": \"\",\n  \"dueTime\": \"2026-12-12T18:00:00Z\"\n}"
+            }
+          }
+        },
+        { "name": "List Elder Tasks", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/tasks" } },
+        { "name": "My Tasks (Caregiver)", "request": { "method": "GET", "url": "{{baseUrl}}/api/tasks/my" } },
+        {
+          "name": "Complete Task",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/tasks/{{taskId}}/complete",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"notes\": \"Done\"\n}" }
+          }
+        },
+        { "name": "Delete Task", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/tasks/{{taskId}}" } }
+      ]
+    },
+    {
+      "name": "Vitals",
+      "item": [
+        {
+          "name": "Record Vital",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}/vitals",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"type\": \"bp\",\n  \"value\": 120,\n  \"value2\": 80\n}" }
+          }
+        },
+        { "name": "Get Vitals", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/vitals" } },
+        { "name": "Get Latest Vitals", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/vitals/latest" } },
+        { "name": "Delete Vital", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/vitals/{{vitalId}}" } }
+      ]
+    },
+    {
+      "name": "Alerts & SOS",
+      "item": [
+        {
+          "name": "Trigger SOS",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}/sos",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"message\": \"Need immediate help\"\n}" }
+          }
+        },
+        { "name": "List My Alerts", "request": { "method": "GET", "url": "{{baseUrl}}/api/alerts" } },
+        { "name": "List Elder Alerts", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/alerts" } },
+        { "name": "Acknowledge Alert", "request": { "method": "PUT", "url": "{{baseUrl}}/api/alerts/{{alertId}}/acknowledge" } },
+        { "name": "Resolve Alert", "request": { "method": "PUT", "url": "{{baseUrl}}/api/alerts/{{alertId}}/resolve" } }
+      ]
+    },
+    {
+      "name": "Appointments",
+      "item": [
+        {
+          "name": "Request Appointment",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}/appointments",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"dateTime\": \"2027-01-10T10:00:00Z\",\n  \"reason\": \"Routine checkup\"\n}" }
+          }
+        },
+        { "name": "List Elder Appointments", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/appointments" } },
+        { "name": "My Appointments", "request": { "method": "GET", "url": "{{baseUrl}}/api/appointments/my" } },
+        { "name": "Confirm Appointment", "request": { "method": "PUT", "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/confirm" } },
+        {
+          "name": "Complete Appointment",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/complete",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"doctorNotes\": \"All vitals normal\"\n}" }
+          }
+        },
+        { "name": "Cancel Appointment", "request": { "method": "PUT", "url": "{{baseUrl}}/api/appointments/{{appointmentId}}/cancel" } }
+      ]
+    },
+    {
+      "name": "Messages",
+      "item": [
+        {
+          "name": "Send Message",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/elders/{{elderId}}/messages",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"text\": \"Good morning!\",\n  \"type\": \"chat\"\n}" }
+          }
+        },
+        { "name": "List Messages", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/messages?page=1&limit=30" } },
+        { "name": "Delete Message", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/messages/{{messageId}}" } }
+      ]
+    },
+    {
+      "name": "Summary",
+      "item": [
+        { "name": "Get Daily Summary", "request": { "method": "GET", "url": "{{baseUrl}}/api/elders/{{elderId}}/summary?days=1&language=en" } }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        { "name": "List Users", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/users" } },
+        {
+          "name": "Create User",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/admin/users",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New User\",\n  \"email\": \"new@eldercare.demo\",\n  \"password\": \"Demo@1234\",\n  \"role\": \"caregiver\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Toggle User Status",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/admin/users/{{elderId}}/status",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"isActive\": true\n}" }
+          }
+        },
+        { "name": "List All Elders", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/elders" } },
+        { "name": "Get Admin Stats", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/stats" } },
+        { "name": "Adherence By Elder", "request": { "method": "GET", "url": "{{baseUrl}}/api/admin/stats/adherence-by-elder" } }
+      ]
+    }
+  ]
+}
