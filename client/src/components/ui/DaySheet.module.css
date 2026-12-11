@@ -1,0 +1,49 @@
+.sheet {
+  background-color: var(--paper);
+  border-top: 1.5px solid var(--ink);
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+  border-radius: var(--r-sheet);
+  padding: var(--sp-5);
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  margin-bottom: var(--sp-5);
+}
+
+.dateBlock {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+}
+
+.dateNumeral {
+  font-family: var(--font-heading);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.weekday {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.meta {
+  font-size: var(--text-base);
+  color: var(--ink-soft);
+}
+
+.body {
+  display: block;
+}

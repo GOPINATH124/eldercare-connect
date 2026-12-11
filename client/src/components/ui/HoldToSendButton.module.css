@@ -1,0 +1,34 @@
+.holdBtn {
+  position: relative;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 var(--sp-5);
+  background-color: var(--paper);
+  color: var(--chilli);
+  border: 1.5px solid var(--chilli);
+  border-radius: var(--r-input);
+  font-family: var(--font-heading);
+  font-size: var(--text-base);
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  user-select: none;
+}
+
+.fill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  background-color: var(--chilli);
+  z-index: 0;
+}
+
+.text {
+  position: relative;
+  z-index: 1;
+}
+
+.activeText {
+  color: var(--paper);
+}

@@ -1,0 +1,31 @@
+.wrap {
+  width: 100%;
+  overflow-x: auto;
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.th,
+.td {
+  padding: var(--sp-3) var(--sp-4);
+  border-bottom: 1px solid var(--line);
+  font-size: var(--text-base);
+}
+
+.th {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+  border-bottom: 1.5px solid var(--ink);
+  background-color: var(--paper);
+}
+
+.tr:last-child .td {
+  border-bottom: none;
+}

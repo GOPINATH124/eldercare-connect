@@ -1,0 +1,37 @@
+:root {
+  /* Palette */
+  --chalk: #F2F5F3;
+  --paper: #FFFFFF;
+  --ink: #1B2A28;
+  --ink-soft: #54635F;
+  --line: #CBD5D1;
+  --neem: #2E6B4E;
+  --turmeric: #E0A526;
+  --chilli: #C5352B;
+  --peacock: #1F6E8C;
+
+  /* Typography */
+  --font-heading: 'Anek Tamil', 'Noto Sans Tamil', system-ui, sans-serif;
+  --font-body: 'Hind Madurai', 'Noto Sans Tamil', system-ui, sans-serif;
+
+  /* Type Scale */
+  --text-base: 17px;
+  --text-md: 20px;
+  --text-lg: 24px;
+  --text-xl: 32px;
+  --text-2xl: 48px;
+
+  /* Spacing Scale */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 40px;
+  --sp-7: 64px;
+
+  /* Radii */
+  --r-input: 2px;
+  --r-sheet: 0px;
+  --r-dose: 999px;
+}

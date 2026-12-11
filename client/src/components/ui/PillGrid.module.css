@@ -1,0 +1,35 @@
+.gridWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.th,
+.td {
+  border: 1px solid var(--line);
+  padding: var(--sp-3) var(--sp-2);
+}
+
+.th {
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--chalk);
+}
+
+.dayCell {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  text-align: left;
+  padding-left: var(--sp-3);
+  color: var(--ink);
+  white-space: nowrap;
+}

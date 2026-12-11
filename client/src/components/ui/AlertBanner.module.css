@@ -1,0 +1,64 @@
+@keyframes slideIn {
+  from {
+    transform: translateY(-12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--sp-4);
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink);
+  animation: slideIn 0.25s ease-out;
+}
+
+.high {
+  border-left-color: var(--chilli);
+}
+
+.medium {
+  border-left-color: var(--turmeric);
+}
+
+.info {
+  border-left-color: var(--peacock);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.badge {
+  font-family: var(--font-heading);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.message {
+  font-size: var(--text-base);
+  color: var(--ink);
+}
+
+.dismiss {
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--r-input);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  cursor: pointer;
+}

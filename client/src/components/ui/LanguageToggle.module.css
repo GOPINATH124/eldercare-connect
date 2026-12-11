@@ -1,0 +1,23 @@
+.toggle {
+  display: inline-flex;
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-input);
+  background-color: var(--paper);
+}
+
+.option {
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-heading);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.active {
+  background-color: var(--ink);
+  color: var(--paper);
+}
