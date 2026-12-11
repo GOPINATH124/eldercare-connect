@@ -24,6 +24,30 @@ const getElderLogs = async (req, res, next) => {
         });
       }
       filter.scheduledTime = { $gte: start, $lte: end };
+    } else if (req.query.from || req.query.to) {
+      filter.scheduledTime = {};
+      if (req.query.from) {
+        const fromDate = new Date(`${req.query.from}T00:00:00+05:30`);
+        if (isNaN(fromDate.getTime())) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid from date format. Use YYYY-MM-DD',
+            data: null,
+          });
+        }
+        filter.scheduledTime.$gte = fromDate;
+      }
+      if (req.query.to) {
+        const toDate = new Date(`${req.query.to}T23:59:59.999+05:30`);
+        if (isNaN(toDate.getTime())) {
+          return res.status(400).json({
+            success: false,
+            message: 'Invalid to date format. Use YYYY-MM-DD',
+            data: null,
+          });
+        }
+        filter.scheduledTime.$lte = toDate;
+      }
     }
 
     const logs = await MedicineLog.find(filter)

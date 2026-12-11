@@ -48,5 +48,17 @@ describe('Medicine Logs API', () => {
       .put(`/api/logs/${log._id}/taken`)
       .set('Authorization', `Bearer ${token}`);
     expect(second.statusCode).toBe(400);
+
+    // Range filter ?from=&to= returns populated medicine name and dosage
+    const todayStr = new Date().toLocaleDateString('en-CA', {
+      timeZone: 'Asia/Kolkata',
+    });
+    const rangeRes = await request(app)
+      .get(`/api/elders/${elderId}/logs?from=${todayStr}&to=${todayStr}`)
+      .set('Authorization', `Bearer ${token}`);
+    expect(rangeRes.statusCode).toBe(200);
+    expect(rangeRes.body.data.logs.length).toBe(1);
+    expect(rangeRes.body.data.logs[0].medicine.name).toBe('Amlodipine');
+    expect(rangeRes.body.data.logs[0].medicine.dosage).toBe('1 tablet');
   });
 });

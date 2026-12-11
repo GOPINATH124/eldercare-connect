@@ -8,6 +8,9 @@ import { Register } from './pages/Register';
 import { NotFound } from './pages/NotFound';
 import { PlaceholderPage } from './pages/PlaceholderPage';
 import { FamilyToday } from './pages/family/FamilyToday';
+import { Elders } from './pages/family/Elders';
+import { ElderForm } from './pages/family/ElderForm';
+import { ElderDetail } from './pages/family/ElderDetail';
 import { CaregiverTasks } from './pages/caregiver/CaregiverTasks';
 import { DoctorAppointments } from './pages/doctor/DoctorAppointments';
 import { AdminOverview } from './pages/admin/AdminOverview';
@@ -43,9 +46,39 @@ export function App() {
         <Route
           path="/family/elders"
           element={
-            <ProtectedRoute allowedRoles={['family']}>
+            <ProtectedRoute allowedRoles={['family', 'admin']}>
               <AppShell>
-                <PlaceholderPage title="Elders" />
+                <Elders />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/family/elders/new"
+          element={
+            <ProtectedRoute allowedRoles={['family', 'admin']}>
+              <AppShell>
+                <ElderForm />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/family/elders/:id"
+          element={
+            <ProtectedRoute allowedRoles={['family', 'admin']}>
+              <AppShell>
+                <ElderDetail />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/family/elders/:id/edit"
+          element={
+            <ProtectedRoute allowedRoles={['family', 'admin']}>
+              <AppShell>
+                <ElderForm />
               </AppShell>
             </ProtectedRoute>
           }

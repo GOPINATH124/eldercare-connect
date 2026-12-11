@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { apiRequest } from '../../api/client';
 import { AlertBanner } from '../../components/ui/AlertBanner';
 import { DaySheet } from '../../components/ui/DaySheet';
@@ -8,6 +9,7 @@ import styles from '../Dashboard.module.css';
 
 export function FamilyToday() {
   const { language } = useLanguage();
+  const navigate = useNavigate();
   const [elders, setElders] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [logSummary, setLogSummary] = useState({});
@@ -102,7 +104,10 @@ export function FamilyToday() {
       {elders.length === 0 ? (
         <div className={styles.emptyBox}>
           <p>No elders yet. Add the first elder to start tracking their day.</p>
-          <Button variant="primary" disabled>
+          <Button
+            variant="primary"
+            onClick={() => navigate('/family/elders/new')}
+          >
             Add elder
           </Button>
         </div>

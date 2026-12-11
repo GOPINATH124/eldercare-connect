@@ -21,6 +21,7 @@ Protected endpoints require the header: `Authorization: Bearer <jwt_token>`.
 | Auth | `POST` | `/api/auth/register` | Public (`family`, `caregiver`, `doctor`) | `{ "name", "email", "password", "phone", "role" }` | `{ "success": true, "message": "User registered successfully", "data": { "token", "user" } }` |
 | Auth | `POST` | `/api/auth/login` | Public | `{ "email", "password" }` | `{ "success": true, "message": "Login successful", "data": { "token", "user" } }` |
 | Auth | `GET` | `/api/auth/me` | Authenticated | — | `{ "success": true, "message": "User profile fetched successfully", "data": { "user" } }` |
+| Users | `GET` | `/api/users/lookup` | `family`, `admin` | Query: `?email=&role=caregiver\|doctor` | `{ "success": true, "message": "User found", "data": { "user": { "id", "name", "role" } } }` |
 | Elders | `POST` | `/api/elders` | `family` | `{ "name", "age", "gender", "address", "conditions", "allergies", "emergencyContacts" }` | `{ "success": true, "message": "Elder profile created successfully", "data": { "elder" } }` |
 | Elders | `GET` | `/api/elders` | Authenticated (scoped; `admin` gets all) | — | `{ "success": true, "message": "Elders fetched successfully", "data": { "elders": [] } }` |
 | Elders | `GET` | `/api/elders/:id` | Linked user / `admin` | — | `{ "success": true, "message": "Elder profile fetched successfully", "data": { "elder" } }` |
@@ -33,7 +34,7 @@ Protected endpoints require the header: `Authorization: Bearer <jwt_token>`.
 | Medicines | `GET` | `/api/elders/:elderId/medicines/:medicineId` | Linked user / `admin` | — | `{ "success": true, "message": "Medicine fetched successfully", "data": { "medicine" } }` |
 | Medicines | `PUT` | `/api/elders/:elderId/medicines/:medicineId` | Linked `family`, `doctor`, `admin` | `{ "dosage", "times", "active", ... }` | `{ "success": true, "message": "Medicine updated successfully", "data": { "medicine" } }` |
 | Medicines | `DELETE` | `/api/elders/:elderId/medicines/:medicineId` | Linked `family`, `admin` | — | `{ "success": true, "message": "Medicine deactivated successfully", "data": { "medicine" } }` |
-| Logs | `GET` | `/api/elders/:elderId/logs` | Linked user / `admin` | Query: `?date=YYYY-MM-DD&status=` | `{ "success": true, "message": "Medicine logs fetched successfully", "data": { "logs": [] } }` |
+| Logs | `GET` | `/api/elders/:elderId/logs` | Linked user / `admin` | Query: `?date=YYYY-MM-DD&from=YYYY-MM-DD&to=YYYY-MM-DD&status=` | `{ "success": true, "message": "Medicine logs fetched successfully", "data": { "logs": [] } }` |
 | Logs | `PUT` | `/api/logs/:logId/taken` | Linked `family`, `caregiver`, `admin` | — | `{ "success": true, "message": "Dose marked as taken", "data": { "log" } }` |
 | Alerts | `GET` | `/api/elders/:elderId/alerts` | Linked user / `admin` | — | `{ "success": true, "message": "Alerts fetched successfully", "data": { "alerts": [] } }` |
 | Alerts | `POST` | `/api/elders/:elderId/sos` | Linked user / `admin` | `{ "message" }` (optional) | `{ "success": true, "message": "SOS alert triggered successfully", "data": { "alert" } }` |
