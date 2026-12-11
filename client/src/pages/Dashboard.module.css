@@ -1,0 +1,101 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.pageTitle {
+  font-size: var(--text-xl);
+}
+
+.alertStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.sheetStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.elderLine {
+  font-size: var(--text-md);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.elderSub {
+  font-size: var(--text-base);
+  color: var(--ink-soft);
+  margin-top: var(--sp-1);
+}
+
+.taskList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.taskItem {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-3);
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.taskItem:last-child {
+  border-bottom: none;
+}
+
+.taskTitle {
+  font-family: var(--font-heading);
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.taskMeta {
+  font-size: var(--text-base);
+  color: var(--ink-soft);
+}
+
+.statusConfirmed {
+  color: var(--river);
+  font-weight: 700;
+}
+
+.statusDefault {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.emptyBox {
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-4);
+}
+
+.errorBox {
+  background-color: var(--paper);
+  border: 1px solid var(--kumkum);
+  border-left: 4px solid var(--kumkum);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+.errorText {
+  color: var(--kumkum);
+  font-weight: 600;
+}

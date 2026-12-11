@@ -1,0 +1,28 @@
+.shell {
+  min-height: 100vh;
+  background-color: var(--jasmine);
+  display: flex;
+  flex-direction: column;
+}
+
+.page {
+  flex: 1;
+  padding: var(--sp-6) var(--sp-4);
+  display: flex;
+  justify-content: center;
+}
+
+.container {
+  width: 100%;
+  max-width: 520px;
+}
+
+.title {
+  font-size: var(--text-lg);
+  margin-bottom: var(--sp-2);
+}
+
+.desc {
+  color: var(--ink-soft);
+  margin-bottom: var(--sp-4);
+}

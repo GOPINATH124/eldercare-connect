@@ -1,16 +1,113 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useAuth } from './context/AuthContext';
+import { ProtectedRoute } from './routes/ProtectedRoute';
+import { AppShell } from './components/layout/AppShell';
 import { StyleguidePage } from './pages/StyleguidePage';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
+import { NotFound } from './pages/NotFound';
+import { PlaceholderPage } from './pages/PlaceholderPage';
+import { FamilyToday } from './pages/family/FamilyToday';
+import { CaregiverTasks } from './pages/caregiver/CaregiverTasks';
+import { DoctorAppointments } from './pages/doctor/DoctorAppointments';
+import { AdminOverview } from './pages/admin/AdminOverview';
+
+function HomeRedirect() {
+  const { user, loading, roleHome } = useAuth();
+  if (loading) {
+    return <p style={{ padding: '40px 16px', textAlign: 'center' }}>Loading...</p>;
+  }
+  return <Navigate to={user ? roleHome(user.role) : '/login'} replace />;
+}
 
 export function App() {
   return (
     <BrowserRouter>
       <Routes>
+        <Route path="/" element={<HomeRedirect />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/styleguide" element={<StyleguidePage />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+
+        {/* Family routes */}
+        <Route
+          path="/family"
+          element={
+            <ProtectedRoute allowedRoles={['family']}>
+              <AppShell>
+                <FamilyToday />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/family/elders"
+          element={
+            <ProtectedRoute allowedRoles={['family']}>
+              <AppShell>
+                <PlaceholderPage title="Elders" />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Caregiver route */}
+        <Route
+          path="/caregiver"
+          element={
+            <ProtectedRoute allowedRoles={['caregiver']}>
+              <AppShell>
+                <CaregiverTasks />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Doctor routes */}
+        <Route
+          path="/doctor"
+          element={
+            <ProtectedRoute allowedRoles={['doctor']}>
+              <AppShell>
+                <DoctorAppointments />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/patients"
+          element={
+            <ProtectedRoute allowedRoles={['doctor']}>
+              <AppShell>
+                <PlaceholderPage title="Patients" />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Admin routes */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AppShell>
+                <AdminOverview />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRoles={['admin']}>
+              <AppShell>
+                <PlaceholderPage title="Users" />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </BrowserRouter>
   );
