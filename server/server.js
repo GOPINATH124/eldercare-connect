@@ -4,6 +4,9 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
+const authRoutes = require('./routes/authRoutes');
+const testRoutes = require('./routes/testRoutes');
+const { errorHandler } = require('./middleware/errorMiddleware');
 
 // Load environment variables from .env
 dotenv.config();
@@ -23,6 +26,15 @@ app.get('/api/health', (req, res) => {
     message: 'ElderCare Connect API running',
   });
 });
+
+// Authentication routes
+app.use('/api/auth', authRoutes);
+
+// Role-based access test routes
+app.use('/api/test', testRoutes);
+
+// Central error handler (must be after all routes)
+app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
