@@ -1,9 +1,11 @@
+const http = require('http');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
+const { initSocket } = require('./config/socket');
 const authRoutes = require('./routes/authRoutes');
 const testRoutes = require('./routes/testRoutes');
 const adminRoutes = require('./routes/adminRoutes');
@@ -12,7 +14,9 @@ const medicineRoutes = require('./routes/medicineRoutes');
 const logRoutes = require('./routes/logRoutes');
 const taskRoutes = require('./routes/taskRoutes');
 const vitalRoutes = require('./routes/vitalRoutes');
+const alertRoutes = require('./routes/alertRoutes');
 const { startReminderJob } = require('./jobs/reminderJob');
+const { startInactivityJob } = require('./jobs/inactivityJob');
 const errorHandler = require('./middleware/errorHandler');
 
 // Load environment variables from .env
@@ -56,16 +60,24 @@ app.use('/api', logRoutes);
 app.use('/api', taskRoutes);
 app.use('/api', vitalRoutes);
 
+// Real-time SOS and alert management routes
+app.use('/api', alertRoutes);
+
 // Central error handler (must be after all routes)
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
-// Start the server and reminder job only after MongoDB connects
+// Create HTTP server so Socket.io can attach to it
+const server = http.createServer(app);
+initSocket(server);
+
+// Start the server and cron jobs only after MongoDB connects
 const startServer = async () => {
   await connectDB();
   startReminderJob();
-  app.listen(PORT, () => {
+  startInactivityJob();
+  server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });
 };

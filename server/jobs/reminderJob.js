@@ -2,6 +2,7 @@ const cron = require('node-cron');
 const Medicine = require('../models/Medicine');
 const MedicineLog = require('../models/MedicineLog');
 const Alert = require('../models/Alert');
+const { emitToElder } = require('../config/socket');
 
 // Get current date/time parts in Asia/Kolkata (IST)
 const getKolkataNow = () => {
@@ -83,7 +84,7 @@ const runReminderCheck = async () => {
       const severity = recentMissedCount >= 3 ? 'high' : 'medium';
       const medName = log.medicine ? log.medicine.name : 'Medicine';
 
-      await Alert.create({
+      const alert = await Alert.create({
         elder: log.elder,
         type: 'missed_dose',
         severity,
@@ -94,6 +95,9 @@ const runReminderCheck = async () => {
           { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }
         )}`,
       });
+
+      // Emit real-time alert to the elder's room
+      emitToElder(log.elder, 'alert:new', alert);
     }
   } catch (error) {
     // Log error without crashing the server

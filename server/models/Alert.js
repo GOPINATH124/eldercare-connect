@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 
-// Stores rule-based alerts (missed doses, inactivity, SOS, vitals)
+// Stores rule-based and SOS alerts (missed doses, inactivity, sos, vitals)
 const alertSchema = new mongoose.Schema(
   {
     elder: {
@@ -31,6 +31,24 @@ const alertSchema = new mongoose.Schema(
     relatedLog: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'MedicineLog',
+      default: null,
+    },
+    acknowledgedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    acknowledgedAt: {
+      type: Date,
+      default: null,
+    },
+    resolvedBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      default: null,
+    },
+    resolvedAt: {
+      type: Date,
       default: null,
     },
   },

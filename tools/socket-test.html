@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ElderCare Connect - Socket.io Live Alert Tester</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        max-width: 720px;
+        margin: 40px auto;
+        padding: 0 16px;
+        background: #f8fafc;
+        color: #1e293b;
+      }
+      input,
+      button {
+        padding: 10px;
+        font-size: 14px;
+        margin-top: 8px;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+      }
+      button {
+        cursor: pointer;
+        background: #2563eb;
+        color: white;
+        border: none;
+        border-radius: 4px;
+      }
+      #logs {
+        margin-top: 20px;
+        background: #0f172a;
+        color: #e2e8f0;
+        padding: 16px;
+        border-radius: 6px;
+        min-height: 260px;
+        white-space: pre-wrap;
+        font-family: monospace;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>ElderCare Connect — Socket.io Live Alert Tester</h2>
+    <p>Paste a JWT token (from <code>POST /api/auth/login</code>) and click Connect:</p>
+
+    <input id="tokenInput" type="text" placeholder="Paste JWT token here..." />
+    <button onclick="connectSocket()">Connect</button>
+
+    <div id="logs">Waiting to connect...\n</div>
+
+    <!-- Socket.io client from CDN -->
+    <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+    <script>
+      let socket = null;
+
+      function log(message) {
+        const logsEl = document.getElementById('logs');
+        const time = new Date().toLocaleTimeString();
+        logsEl.textContent += `[${time}] ${message}\n`;
+      }
+
+      function connectSocket() {
+        const token = document.getElementById('tokenInput').value.trim();
+        if (!token) {
+          log('Please paste a JWT token first.');
+          return;
+        }
+
+        if (socket) {
+          socket.disconnect();
+        }
+
+        socket = io('http://localhost:5000', {
+          auth: { token },
+        });
+
+        socket.on('connect', () => {
+          log('Connected to Socket.io server! Socket ID: ' + socket.id);
+        });
+
+        socket.on('connect_error', (err) => {
+          log('Connection error: ' + err.message);
+        });
+
+        socket.on('alert:new', (alert) => {
+          log('NEW ALERT (alert:new):\n' + JSON.stringify(alert, null, 2));
+        });
+
+        socket.on('alert:updated', (alert) => {
+          log('ALERT UPDATED (alert:updated):\n' + JSON.stringify(alert, null, 2));
+        });
+
+        socket.on('disconnect', () => {
+          log('Disconnected from server.');
+        });
+      }
+    </script>
+  </body>
+</html>
