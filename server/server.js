@@ -10,6 +10,8 @@ const adminRoutes = require('./routes/adminRoutes');
 const elderRoutes = require('./routes/elderRoutes');
 const medicineRoutes = require('./routes/medicineRoutes');
 const logRoutes = require('./routes/logRoutes');
+const taskRoutes = require('./routes/taskRoutes');
+const vitalRoutes = require('./routes/vitalRoutes');
 const { startReminderJob } = require('./jobs/reminderJob');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -49,6 +51,10 @@ app.use('/api/elders/:elderId/medicines', medicineRoutes);
 
 // Medicine logs and alerts routes
 app.use('/api', logRoutes);
+
+// Caregiver tasks and health vitals routes
+app.use('/api', taskRoutes);
+app.use('/api', vitalRoutes);
 
 // Central error handler (must be after all routes)
 app.use(errorHandler);
