@@ -15,6 +15,7 @@ import { VitalsChart } from '../../components/vitals/VitalsChart';
 import { AppointmentList } from '../../components/appointments/AppointmentList';
 import { ElderChat } from '../../components/chat/ElderChat';
 import { DailySummary } from '../../components/summary/DailySummary';
+import { VoiceReminders } from '../../components/voice/VoiceReminders';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAlerts } from '../../context/AlertContext';
@@ -649,6 +650,14 @@ export function ElderDetail() {
         <ElderChat elderId={id} />
       </section>
 
+      {/* Voice reminders section (family and admin only) */}
+      {canManage && (
+        <section className={styles.sectionBox}>
+          <h2 className={styles.sectionTitle}>{t('voiceTitle')}</h2>
+          <VoiceReminders elder={elder} onUpdated={loadData} />
+        </section>
+      )}
+
       {/* People section */}
       <section id="people-section" className={styles.sectionBox}>
         <h2 className={styles.sectionTitle}>{t('peopleSection')}</h2>
@@ -753,6 +762,7 @@ export function ElderDetail() {
               <DoseMark status="taken" language={language} showLabel />
               <DoseMark status="pending" language={language} showLabel />
               <DoseMark status="missed" language={language} showLabel />
+              <span>(Phone-confirmed doses also count as taken)</span>
             </div>
           </>
         )}

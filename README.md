@@ -88,3 +88,5 @@ npm test
    - `VOICE_CALLS_ENABLED=true`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `PUBLIC_BASE_URL`.
 4. **Tamil audio fallback:**
    - If `TWILIO_TTS_VOICE` is left empty for `ta-IN`, Twilio plays static `.mp3` files from `server/public/voice/` (see [server/public/voice/README.md](server/public/voice/README.md)).
+5. **Rule-based speech confirmation (optional):**
+   - Set `VOICE_SPEECH_ENABLED=true` and `VOICE_SPEECH_MIN_CONFIDENCE=0.6` in `server/.env` to accept spoken `"yes"`/`"ஆம்"` or `"no"`/`"இன்னும் இல்லை"` alongside keypad `1`/`2`. Only outcome, `method` (`keypad`|`speech`), and `confidence` are stored (never audio or transcripts).

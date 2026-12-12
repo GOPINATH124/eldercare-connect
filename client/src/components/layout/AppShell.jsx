@@ -131,7 +131,9 @@ export function AppShell({ children }) {
                       ariaLive="assertive"
                       severity={isUrgent ? 'high' : 'medium'}
                       title={
-                        isUrgent
+                        alert.type === 'voice_unconfirmed'
+                          ? '● Voice reminder unconfirmed'
+                          : isUrgent
                           ? `▲ ${alert.type.replace('_', ' ')}`
                           : `● ${alert.type.replace('_', ' ')}`
                       }

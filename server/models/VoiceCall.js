@@ -40,6 +40,15 @@ const voiceCallSchema = new mongoose.Schema(
       enum: ['confirmed', 'not_yet', 'no_input', 'failed', 'pending'],
       default: 'pending',
     },
+    method: {
+      type: String,
+      enum: ['keypad', 'speech', null],
+      default: null,
+    },
+    confidence: {
+      type: Number,
+      default: null,
+    },
   },
   {
     timestamps: true,

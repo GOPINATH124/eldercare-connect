@@ -22,6 +22,7 @@ const MedicineLog = require('../models/MedicineLog');
 const VoiceCall = require('../models/VoiceCall');
 const Alert = require('../models/Alert');
 const { placeReminderCall, isVoiceConfigured } = require('../services/voiceService');
+const { interpretSpeech } = require('../services/speechIntent');
 const { runReminderCheck } = require('../jobs/reminderJob');
 
 describe('Voice-Call Medicine Reminders', () => {
@@ -196,5 +197,70 @@ describe('Voice-Call Medicine Reminders', () => {
     });
     expect(alert).not.toBeNull();
     expect(alert.severity).toBe('medium');
+  });
+
+  it('interprets Tamil and English speech accurately with confidence threshold', () => {
+    process.env.VOICE_SPEECH_MIN_CONFIDENCE = '0.6';
+    expect(interpretSpeech('இன்னும் இல்லை', 'ta-IN', 0.9)).toBe('no');
+    expect(interpretSpeech('yes', 'en-IN', 0.85)).toBe('yes');
+    expect(interpretSpeech('yes', 'en-IN', 0.4)).toBe('unclear');
+  });
+
+  it('keeps keypad-only TwiML when speech is disabled and enables speech when turned on', async () => {
+    const uid = new mongoose.Types.ObjectId();
+    const elder = await Elder.create({
+      name: 'Speech Elder',
+      age: 74,
+      phone: '+919876543210',
+      voiceReminders: { enabled: true, consentGiven: true, language: 'en-IN' },
+      createdBy: uid,
+    });
+    const med = await Medicine.create({
+      elder: elder._id,
+      name: 'Med',
+      dosage: '1 tab',
+      times: ['08:00'],
+      startDate: new Date(),
+      createdBy: uid,
+    });
+    const log = await MedicineLog.create({
+      medicine: med._id,
+      elder: elder._id,
+      scheduledTime: new Date(),
+      status: 'pending',
+    });
+
+    process.env.VOICE_SPEECH_ENABLED = 'false';
+    const keypadRes = await request(app)
+      .post(`/api/voice/twiml/${log._id}`)
+      .set('x-twilio-signature', 'valid')
+      .type('form')
+      .send({});
+    expect(keypadRes.text).toContain('input="dtmf"');
+    expect(keypadRes.text).not.toContain('dtmf speech');
+
+    process.env.VOICE_SPEECH_ENABLED = 'true';
+    const speechRes = await request(app)
+      .post(`/api/voice/twiml/${log._id}`)
+      .set('x-twilio-signature', 'valid')
+      .type('form')
+      .send({});
+    expect(speechRes.text).toContain('input="dtmf speech"');
+
+    // Unclear twice never marks taken
+    await request(app)
+      .post(`/api/voice/gather/${log._id}`)
+      .set('x-twilio-signature', 'valid')
+      .type('form')
+      .send({ SpeechResult: 'hmm', Confidence: '0.2' });
+
+    await request(app)
+      .post(`/api/voice/gather/${log._id}?retried=1`)
+      .set('x-twilio-signature', 'valid')
+      .type('form')
+      .send({ SpeechResult: 'hmm', Confidence: '0.2' });
+
+    const unchanged = await MedicineLog.findById(log._id);
+    expect(unchanged.status).toBe('pending');
   });
 });

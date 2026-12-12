@@ -64,8 +64,8 @@ Protected endpoints require the header: `Authorization: Bearer <jwt_token>`.
 | Voice | `PUT` | `/api/elders/:id/voice-settings` | Linked `family`, `admin` | `{ "phone", "enabled", "language", "sayMedicineNames", "consentGiven" }` | `{ "success": true, "message": "Voice settings updated", "data": { "phone", "voiceReminders" } }` |
 | Voice | `POST` | `/api/elders/:id/voice-test` | Linked `family`, `admin` | — | `{ "success": true, "message": "Test call queued", "data": { "phone", "callSid" } }` |
 | Voice | `GET` | `/api/elders/:id/voice-calls` | Linked `family`, `admin` | — | `{ "success": true, "message": "Voice calls fetched successfully", "data": { "phone", "calls": [] } }` |
-| Voice | `POST` | `/api/voice/twiml/:logId` | Twilio Webhook (`X-Twilio-Signature`) | Form-encoded | TwiML `<Response><Gather>...</Gather></Response>` |
-| Voice | `POST` | `/api/voice/gather/:logId` | Twilio Webhook (`X-Twilio-Signature`) | `Digits`, `CallSid` | TwiML thank-you / repeat |
+| Voice | `POST` | `/api/voice/twiml/:logId` | Twilio Webhook (`X-Twilio-Signature`) | Form-encoded | TwiML `<Response><Gather>...</Gather></Response>` (`dtmf` or `dtmf speech`) |
+| Voice | `POST` | `/api/voice/gather/:logId` | Twilio Webhook (`X-Twilio-Signature`) | `Digits`, `SpeechResult`, `Confidence`, `CallSid` | TwiML thank-you / repeat |
 | Voice | `POST` | `/api/voice/status` | Twilio Webhook (`X-Twilio-Signature`) | `CallSid`, `CallStatus` | `200 OK` |
 | Admin | `GET` | `/api/admin/users` | `admin` | Query: `?role=&isActive=&page=1&limit=20` | `{ "success": true, "message": "Users fetched successfully", "data": { "users": [], "pagination": {} } }` |
 | Admin | `POST` | `/api/admin/users` | `admin` | `{ "name", "email", "password", "phone", "role" }` | `{ "success": true, "message": "User created successfully", "data": { "user" } }` |

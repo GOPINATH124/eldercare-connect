@@ -4,9 +4,12 @@ const Elder = require('../models/Elder');
 const MedicineLog = require('../models/MedicineLog');
 const VoiceCall = require('../models/VoiceCall');
 const { emitToElder } = require('../config/socket');
+const { VOICE_WORDS } = require('../config/voiceWords');
+const { interpretSpeech } = require('../services/speechIntent');
 const { getVoiceMessages } = require('../services/voiceMessages');
 const {
   addSpeechOrAudio,
+  isVoiceConfigured,
   maskPhone,
   placeTestCall,
 } = require('../services/voiceService');
@@ -79,20 +82,34 @@ const twimlHandler = async (req, res) => {
   }
 
   const lang = log.elder.voiceReminders?.language || 'ta-IN';
+  const speechEnabled = process.env.VOICE_SPEECH_ENABLED === 'true';
   const msgs = getVoiceMessages({
     elderName: log.elder.name,
     medicineName: log.medicine?.name,
     sayMedicineNames: Boolean(log.elder.voiceReminders?.sayMedicineNames),
     language: lang,
+    speechEnabled,
   });
 
-  const gather = twiml.gather({
-    input: 'dtmf',
+  const gatherOpts = {
+    input: speechEnabled ? 'dtmf speech' : 'dtmf',
     numDigits: 1,
     timeout: 8,
     action: `${baseUrl}/api/voice/gather/${logId}?attempt=${req.query.attempt || 1}`,
     method: 'POST',
-  });
+  };
+
+  if (speechEnabled) {
+    const dict = VOICE_WORDS[lang] || VOICE_WORDS['en-IN'];
+    gatherOpts.speechTimeout = 'auto';
+    gatherOpts.language = lang;
+    gatherOpts.hints = [...dict.yesWords, ...dict.noWords].join(', ');
+    if (process.env.VOICE_SPEECH_MODEL) {
+      gatherOpts.speechModel = process.env.VOICE_SPEECH_MODEL;
+    }
+  }
+
+  const gather = twiml.gather(gatherOpts);
   addSpeechOrAudio(gather, msgs.reminder, lang, 'reminder.mp3');
 
   // If no input on first prompt, repeat once then say goodbye
@@ -109,7 +126,7 @@ const twimlHandler = async (req, res) => {
   return res.type('text/xml').send(twiml.toString());
 };
 
-// @desc    Handle DTMF keypad input (1 = taken, 2 = not yet)
+// @desc    Handle DTMF keypad or speech input
 // @route   POST /api/voice/gather/:logId
 const gatherHandler = async (req, res) => {
   const VoiceResponse = twilio.twiml.VoiceResponse;
@@ -117,6 +134,8 @@ const gatherHandler = async (req, res) => {
   const baseUrl = (process.env.PUBLIC_BASE_URL || '').replace(/\/$/, '');
   const { logId } = req.params;
   const digit = req.body?.Digits;
+  const speechResult = req.body?.SpeechResult;
+  const rawConfidence = req.body?.Confidence;
   const callSid = req.body?.CallSid;
 
   const log = await MedicineLog.findById(logId)
@@ -129,14 +148,33 @@ const gatherHandler = async (req, res) => {
   }
 
   const lang = log.elder.voiceReminders?.language || 'ta-IN';
+  const speechEnabled = process.env.VOICE_SPEECH_ENABLED === 'true';
   const msgs = getVoiceMessages({
     elderName: log.elder.name,
     medicineName: log.medicine?.name,
     sayMedicineNames: Boolean(log.elder.voiceReminders?.sayMedicineNames),
     language: lang,
+    speechEnabled,
   });
 
+  // Determine intent from keypad or speech (never store audio or full transcript)
+  let intent = 'unclear';
+  let method = null;
+  let confidence = null;
+
   if (digit === '1') {
+    intent = 'yes';
+    method = 'keypad';
+  } else if (digit === '2') {
+    intent = 'no';
+    method = 'keypad';
+  } else if (speechEnabled && speechResult) {
+    method = 'speech';
+    confidence = rawConfidence !== undefined ? Number(rawConfidence) : 0;
+    intent = interpretSpeech(speechResult, lang, confidence);
+  }
+
+  if (intent === 'yes') {
     const twoHoursAgo = new Date(Date.now() - 2 * 60 * 60 * 1000);
     const canConfirm =
       log.status === 'pending' ||
@@ -158,7 +196,7 @@ const gatherHandler = async (req, res) => {
 
     await VoiceCall.findOneAndUpdate(
       callSid ? { callSid } : { log: log._id },
-      { result: 'confirmed' },
+      { result: 'confirmed', method, confidence },
       { sort: { createdAt: -1 } }
     );
 
@@ -166,10 +204,10 @@ const gatherHandler = async (req, res) => {
     return res.type('text/xml').send(twiml.toString());
   }
 
-  if (digit === '2') {
+  if (intent === 'no') {
     await VoiceCall.findOneAndUpdate(
       callSid ? { callSid } : { log: log._id },
-      { result: 'not_yet' },
+      { result: 'not_yet', method, confidence },
       { sort: { createdAt: -1 } }
     );
 
@@ -177,7 +215,7 @@ const gatherHandler = async (req, res) => {
     return res.type('text/xml').send(twiml.toString());
   }
 
-  // Invalid input: repeat once, otherwise say goodbye
+  // Unclear input: repeat once asking to press 1; after repeat, record no_input
   if (!req.query.retried) {
     const gatherRetry = twiml.gather({
       input: 'dtmf',
@@ -187,6 +225,12 @@ const gatherHandler = async (req, res) => {
       method: 'POST',
     });
     addSpeechOrAudio(gatherRetry, msgs.repeat, lang, 'repeat.mp3');
+  } else {
+    await VoiceCall.findOneAndUpdate(
+      callSid ? { callSid } : { log: log._id },
+      { result: 'no_input', method, confidence },
+      { sort: { createdAt: -1 } }
+    );
   }
 
   addSpeechOrAudio(twiml, msgs.goodbye, lang, 'goodbye.mp3');
@@ -322,6 +366,7 @@ const getVoiceCalls = async (req, res, next) => {
       success: true,
       message: 'Voice calls fetched successfully',
       data: {
+        voiceEnabled: isVoiceConfigured(),
         phone: maskPhone(req.elder.phone),
         calls,
       },

@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { validationResult } = require('express-validator');
 const Elder = require('../models/Elder');
 const User = require('../models/User');
+const { maskPhone } = require('../services/voiceService');
 
 // @desc    Create an elder profile (family only)
 // @route   POST /api/elders
@@ -89,12 +90,18 @@ const getElderById = async (req, res, next) => {
       .populate('familyMembers', 'name email phone role')
       .populate('caregivers', 'name')
       .populate('doctor', 'name')
+      .populate('voiceReminders.consentBy', 'name')
       .populate('createdBy', 'name email role');
+
+    const elderObj = elder.toObject();
+    if (elderObj.phone) {
+      elderObj.phone = maskPhone(elderObj.phone);
+    }
 
     return res.status(200).json({
       success: true,
       message: 'Elder profile fetched successfully',
-      data: { elder },
+      data: { elder: elderObj },
     });
   } catch (error) {
     next(error);

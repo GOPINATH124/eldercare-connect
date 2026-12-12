@@ -213,8 +213,11 @@ export function TodayDoses({ elderId, onDoseMarked }) {
                         </div>
                         {dose.status === 'taken' && takenTime && (
                           <div className={styles.meta}>
-                            {t('takenAtBy')} {takenTime}
-                            {takenBy ? ` ${t('byWord')} ${takenBy}` : ''}
+                            {dose.log?.takenVia === 'voice'
+                              ? `${t('takenByPhoneAt')} ${takenTime}`
+                              : `${t('takenAtBy')} ${takenTime}${
+                                  takenBy ? ` ${t('byWord')} ${takenBy}` : ''
+                                }`}
                           </div>
                         )}
                       </div>
