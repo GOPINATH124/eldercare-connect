@@ -2,7 +2,9 @@ const cron = require('node-cron');
 const Medicine = require('../models/Medicine');
 const MedicineLog = require('../models/MedicineLog');
 const Alert = require('../models/Alert');
+const VoiceCall = require('../models/VoiceCall');
 const { emitToElder } = require('../config/socket');
+const { placeReminderCall, isVoiceConfigured } = require('../services/voiceService');
 
 // Get current date/time parts in Asia/Kolkata (IST)
 const getKolkataNow = () => {
@@ -51,12 +53,62 @@ const runReminderCheck = async () => {
         });
 
         if (!exists) {
-          await MedicineLog.create({
+          const newLog = await MedicineLog.create({
             medicine: med._id,
             elder: med.elder,
             scheduledTime: scheduledDate,
             status: 'pending',
           });
+
+          // Place first voice reminder call if configured and elder consented
+          await placeReminderCall(newLog, 1);
+        }
+      }
+    }
+
+    // 1b. Voice call retries & voice_unconfirmed alert (rule-based)
+    if (isVoiceConfigured()) {
+      const retryMinutes = Number(process.env.VOICE_RETRY_MINUTES) || 10;
+      const maxAttempts = Number(process.env.VOICE_MAX_ATTEMPTS) || 2;
+      const retryCutoff = new Date(now.getTime() - retryMinutes * 60 * 1000);
+
+      const pendingLogs = await MedicineLog.find({ status: 'pending' }).populate(
+        'medicine',
+        'name'
+      );
+
+      for (const pLog of pendingLogs) {
+        const calls = await VoiceCall.find({ log: pLog._id }).sort({
+          attempt: -1,
+        });
+        if (calls.length === 0) continue;
+
+        const hasConfirmed = calls.some((c) => c.result === 'confirmed');
+        if (hasConfirmed) continue;
+
+        const latestCall = calls[0];
+        if (latestCall.createdAt > retryCutoff) continue;
+
+        if (calls.length < maxAttempts) {
+          await placeReminderCall(pLog, calls.length + 1);
+        } else {
+          const existingUnconfirmed = await Alert.findOne({
+            elder: pLog.elder,
+            type: 'voice_unconfirmed',
+            relatedLog: pLog._id,
+          });
+          if (!existingUnconfirmed) {
+            const medName = pLog.medicine ? pLog.medicine.name : 'Medicine';
+            const vAlert = await Alert.create({
+              elder: pLog.elder,
+              type: 'voice_unconfirmed',
+              severity: 'medium',
+              status: 'open',
+              relatedLog: pLog._id,
+              message: `Voice reminder for ${medName} was not confirmed after ${calls.length} attempt(s)`,
+            });
+            emitToElder(pLog.elder, 'alert:new', vAlert);
+          }
         }
       }
     }

@@ -1,3 +1,4 @@
+const path = require('path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -15,6 +16,7 @@ const alertRoutes = require('./routes/alertRoutes');
 const appointmentRoutes = require('./routes/appointmentRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const summaryRoutes = require('./routes/summaryRoutes');
+const voiceRoutes = require('./routes/voiceRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -26,6 +28,8 @@ if (process.env.NODE_ENV !== 'test') {
   app.use(morgan('dev'));
 }
 app.use(express.json());
+app.use(express.urlencoded({ extended: false }));
+app.use('/voice', express.static(path.join(__dirname, 'public', 'voice')));
 
 // Health check route
 app.get('/api/health', (req, res) => {
@@ -49,6 +53,7 @@ app.use('/api', alertRoutes);
 app.use('/api', appointmentRoutes);
 app.use('/api', messageRoutes);
 app.use('/api', summaryRoutes);
+app.use('/api', voiceRoutes);
 
 // Central error handler (must be after all routes)
 app.use(errorHandler);

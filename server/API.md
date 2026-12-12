@@ -61,6 +61,12 @@ Protected endpoints require the header: `Authorization: Bearer <jwt_token>`.
 | Messages | `GET` | `/api/elders/:elderId/messages` | Linked user / `admin` | Query: `?page=1&limit=30&type=` | `{ "success": true, "message": "Messages fetched successfully", "data": { "messages": [], "pagination": {} } }` |
 | Messages | `DELETE` | `/api/messages/:messageId` | Sender / `admin` | — | `{ "success": true, "message": "Message deleted successfully", "data": null }` |
 | Summary | `GET` | `/api/elders/:elderId/summary` | Linked user / `admin` | Query: `?days=1&language=en` | `{ "success": true, "message": "Daily summary generated successfully", "data": { "summary", "concerns", "source", "generatedAt", "stats", "disclaimer" } }` |
+| Voice | `PUT` | `/api/elders/:id/voice-settings` | Linked `family`, `admin` | `{ "phone", "enabled", "language", "sayMedicineNames", "consentGiven" }` | `{ "success": true, "message": "Voice settings updated", "data": { "phone", "voiceReminders" } }` |
+| Voice | `POST` | `/api/elders/:id/voice-test` | Linked `family`, `admin` | — | `{ "success": true, "message": "Test call queued", "data": { "phone", "callSid" } }` |
+| Voice | `GET` | `/api/elders/:id/voice-calls` | Linked `family`, `admin` | — | `{ "success": true, "message": "Voice calls fetched successfully", "data": { "phone", "calls": [] } }` |
+| Voice | `POST` | `/api/voice/twiml/:logId` | Twilio Webhook (`X-Twilio-Signature`) | Form-encoded | TwiML `<Response><Gather>...</Gather></Response>` |
+| Voice | `POST` | `/api/voice/gather/:logId` | Twilio Webhook (`X-Twilio-Signature`) | `Digits`, `CallSid` | TwiML thank-you / repeat |
+| Voice | `POST` | `/api/voice/status` | Twilio Webhook (`X-Twilio-Signature`) | `CallSid`, `CallStatus` | `200 OK` |
 | Admin | `GET` | `/api/admin/users` | `admin` | Query: `?role=&isActive=&page=1&limit=20` | `{ "success": true, "message": "Users fetched successfully", "data": { "users": [], "pagination": {} } }` |
 | Admin | `POST` | `/api/admin/users` | `admin` | `{ "name", "email", "password", "phone", "role" }` | `{ "success": true, "message": "User created successfully", "data": { "user" } }` |
 | Admin | `PUT` | `/api/admin/users/:id/status` | `admin` | `{ "isActive": true }` | `{ "success": true, "message": "User activated successfully", "data": { "user" } }` |

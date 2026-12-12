@@ -26,6 +26,11 @@ const medicineLogSchema = new mongoose.Schema(
       type: Date,
       default: null,
     },
+    takenVia: {
+      type: String,
+      enum: ['app', 'voice'],
+      default: 'app',
+    },
     markedBy: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',

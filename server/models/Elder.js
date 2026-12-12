@@ -33,6 +33,23 @@ const elderSchema = new mongoose.Schema(
       trim: true,
       default: '',
     },
+    phone: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    voiceReminders: {
+      enabled: { type: Boolean, default: false },
+      language: { type: String, enum: ['ta-IN', 'en-IN'], default: 'ta-IN' },
+      consentGiven: { type: Boolean, default: false },
+      consentAt: { type: Date, default: null },
+      consentBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
+      },
+      sayMedicineNames: { type: Boolean, default: false },
+    },
     conditions: {
       type: [String],
       default: [],

@@ -73,3 +73,18 @@ npm test
 ## API Documentation
 - Full endpoint & Socket.io reference: [server/API.md](server/API.md)
 - Postman Collection: [docs/ElderCare.postman_collection.json](docs/ElderCare.postman_collection.json)
+
+---
+
+## Voice-Call Medicine Reminders (Twilio + ngrok)
+1. **Install ngrok** and expose port `5000`:
+   ```powershell
+   ngrok http 5000
+   ```
+   Copy the `https://....ngrok-free.app` URL into `PUBLIC_BASE_URL` in `server/.env`.
+2. **Verify phone numbers on a Twilio Trial account:**
+   - In Twilio Console -> **Phone Numbers -> Manage -> Verified Caller IDs**, add and verify the elder's E.164 phone number (e.g. `+919876543210`).
+3. **Set `.env` values:**
+   - `VOICE_CALLS_ENABLED=true`, `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_PHONE_NUMBER`, `PUBLIC_BASE_URL`.
+4. **Tamil audio fallback:**
+   - If `TWILIO_TTS_VOICE` is left empty for `ta-IN`, Twilio plays static `.mp3` files from `server/public/voice/` (see [server/public/voice/README.md](server/public/voice/README.md)).
