@@ -10,11 +10,13 @@ export function SocketProvider({ children }) {
   const { token, user } = useAuth();
   const [socket, setSocket] = useState(null);
   const [connected, setConnected] = useState(false);
+  const [hasNewMessage, setHasNewMessage] = useState(false);
 
   useEffect(() => {
     if (!token || !user) {
       setSocket(null);
       setConnected(false);
+      setHasNewMessage(false);
       return undefined;
     }
 
@@ -26,6 +28,11 @@ export function SocketProvider({ children }) {
     client.on('connect', () => setConnected(true));
     client.on('disconnect', () => setConnected(false));
     client.on('connect_error', () => setConnected(false));
+    client.on('message:new', (msg) => {
+      if (msg?.sender?._id !== user.id) {
+        setHasNewMessage(true);
+      }
+    });
 
     setSocket(client);
 
@@ -36,8 +43,12 @@ export function SocketProvider({ children }) {
     };
   }, [token, user]);
 
+  const clearNewMessage = () => setHasNewMessage(false);
+
   return (
-    <SocketContext.Provider value={{ socket, connected }}>
+    <SocketContext.Provider
+      value={{ socket, connected, hasNewMessage, clearNewMessage }}
+    >
       {children}
     </SocketContext.Provider>
   );

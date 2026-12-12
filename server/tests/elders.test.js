@@ -25,11 +25,12 @@ describe('Elders API', () => {
     expect(elderRes.statusCode).toBe(201);
     const elderId = elderRes.body.data.elder._id;
 
-    // Family 1 can read their own elder
+    // Family 1 can read their own elder (caregivers/doctor expose id & name only)
     const ownRead = await request(app)
       .get(`/api/elders/${elderId}`)
       .set('Authorization', `Bearer ${fam1.body.data.token}`);
     expect(ownRead.statusCode).toBe(200);
+    expect(ownRead.body.data.elder.name).toBe('Elder One');
 
     // Family 2 gets 403
     const otherRead = await request(app)

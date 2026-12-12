@@ -1,0 +1,88 @@
+.sosBar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: var(--kumkum);
+  color: var(--paper);
+  border-top: 2px solid var(--zari);
+  padding: var(--sp-3) var(--sp-4);
+  z-index: 45;
+}
+
+.inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.select,
+.input {
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-input);
+  font-family: var(--font-body);
+  font-size: 15px;
+}
+
+.input {
+  flex: 1;
+  min-width: 180px;
+}
+
+.holdWrap {
+  flex: 1;
+  min-width: 240px;
+}
+
+.confirmBox {
+  background-color: var(--paper);
+  color: var(--ink);
+  padding: var(--sp-3);
+  border: 1.5px solid var(--ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.callLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  background-color: var(--kumkum);
+  color: var(--paper);
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: var(--r-input);
+}
+
+.closeBtn {
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  background-color: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: var(--r-input);
+  cursor: pointer;
+}
+
+@media (max-width: 768px) {
+  .sosBar {
+    bottom: 50px;
+  }
+}

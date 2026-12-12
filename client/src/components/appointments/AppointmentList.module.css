@@ -1,0 +1,89 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  background-color: var(--jasmine);
+  border: 1px solid var(--line);
+  padding: var(--sp-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.statusRequested {
+  display: inline-block;
+  padding: 2px var(--sp-2);
+  background-color: var(--zari);
+  color: var(--ink);
+  font-weight: 700;
+  border-radius: var(--r-input);
+}
+
+.statusConfirmed {
+  color: var(--river);
+  font-weight: 700;
+}
+
+.statusCompleted {
+  color: var(--teal-deep);
+  font-weight: 700;
+}
+
+.statusCancelled {
+  color: var(--ink-soft);
+  font-weight: 600;
+}
+
+.actionBtn {
+  min-height: 38px;
+  padding: 0 var(--sp-3);
+  background: var(--paper);
+  border: 1.5px solid var(--ink);
+  border-radius: var(--r-input);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.actionPrimary {
+  border-color: var(--teal-deep);
+  background-color: var(--teal-deep);
+  color: var(--paper);
+}
+
+.actionDanger {
+  border-color: var(--kumkum);
+  color: var(--kumkum);
+}
+
+.notesPanel {
+  margin-top: var(--sp-3);
+  padding: var(--sp-4);
+  background-color: var(--jasmine);
+  border: 1.5px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.errorText {
+  color: var(--kumkum);
+  font-weight: 600;
+}
+
+.noticeLink {
+  color: var(--river);
+  font-weight: 600;
+  text-decoration: underline;
+}

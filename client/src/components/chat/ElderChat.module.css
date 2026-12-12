@@ -1,0 +1,117 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.tabs {
+  display: flex;
+  gap: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+  padding-bottom: var(--sp-2);
+}
+
+.tabBtn {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-input);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.tabActive {
+  background: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: var(--paper);
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  max-height: 380px;
+  overflow-y: auto;
+  padding: var(--sp-3);
+  background-color: var(--jasmine);
+  border: 1px solid var(--line);
+}
+
+.msg {
+  max-width: 82%;
+  padding: var(--sp-3);
+  background-color: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.msgOwn {
+  align-self: flex-end;
+  border-left: 4px solid var(--teal-deep);
+}
+
+.msgOther {
+  align-self: flex-start;
+}
+
+.msgHead {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-bottom: var(--sp-1);
+}
+
+.msgText {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: var(--sp-2) var(--sp-3);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--ink);
+  background-color: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-input);
+  resize: vertical;
+}
+
+.composerBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.counter {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.deleteBtn {
+  background: transparent;
+  border: none;
+  color: var(--kumkum);
+  font-size: 13px;
+  cursor: pointer;
+  padding: 0;
+  margin-top: 4px;
+}
+
+.errorText {
+  color: var(--kumkum);
+  font-size: 14px;
+  font-weight: 600;
+}

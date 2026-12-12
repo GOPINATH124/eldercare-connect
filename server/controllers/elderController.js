@@ -87,8 +87,8 @@ const getElderById = async (req, res, next) => {
   try {
     const elder = await Elder.findById(req.elder._id)
       .populate('familyMembers', 'name email phone role')
-      .populate('caregivers', 'name email phone role')
-      .populate('doctor', 'name email phone role')
+      .populate('caregivers', 'name')
+      .populate('doctor', 'name')
       .populate('createdBy', 'name email role');
 
     return res.status(200).json({

@@ -1,6 +1,7 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { LanguageToggle } from '../ui/LanguageToggle';
 import { AlertBanner } from '../ui/AlertBanner';
+import { SosBar } from '../sos/SosBar';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useSocket } from '../../context/SocketContext';
@@ -12,10 +13,14 @@ const NAV_LINKS = {
     { to: '/family', label: 'Today', end: true },
     { to: '/family/elders', label: 'Elders', end: false },
   ],
-  caregiver: [{ to: '/caregiver', label: 'My tasks', end: true }],
+  caregiver: [
+    { to: '/caregiver', label: 'My tasks', end: true },
+    { to: '/caregiver/messages', label: 'Messages', end: false, isMessages: true },
+  ],
   doctor: [
     { to: '/doctor', label: 'Appointments', end: true },
     { to: '/doctor/patients', label: 'Patients', end: false },
+    { to: '/doctor/messages', label: 'Messages', end: false, isMessages: true },
   ],
   admin: [
     { to: '/admin', label: 'Overview', end: true },
@@ -39,6 +44,7 @@ export function AppShell({ children }) {
 
   const links = NAV_LINKS[user?.role] || [];
   const connected = Boolean(socketCtx?.connected);
+  const hasNewMessage = Boolean(socketCtx?.hasNewMessage);
   const alerts = alertCtx?.alerts || [];
 
   const handleLogout = () => {
@@ -85,7 +91,21 @@ export function AppShell({ children }) {
                 `${styles.navLink} ${isActive ? styles.navLinkActive : ''}`
               }
             >
-              {item.label}
+              <span>{item.label}</span>
+              {item.isMessages && hasNewMessage && (
+                <span
+                  style={{
+                    marginLeft: '6px',
+                    fontSize: '12px',
+                    padding: '1px 6px',
+                    backgroundColor: 'var(--zari)',
+                    color: 'var(--ink)',
+                    fontWeight: 700,
+                  }}
+                >
+                  {t('newMessageBadge')}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
@@ -95,8 +115,8 @@ export function AppShell({ children }) {
             {alerts.length > 0 && (
               <div className={styles.globalAlerts}>
                 {alerts.map((alert) => {
-                  const isUrgent =
-                    alert.type === 'sos' || alert.type === 'missed_dose';
+                  const isSos = alert.type === 'sos';
+                  const isUrgent = isSos || alert.type === 'missed_dose';
                   const elderName = alert.elder?.name ? `${alert.elder.name}: ` : '';
                   const timeStr = alert.createdAt
                     ? new Date(alert.createdAt).toLocaleTimeString('en-IN', {
@@ -128,13 +148,15 @@ export function AppShell({ children }) {
                               {t('acknowledgeBtn')}
                             </button>
                           )}
-                          <button
-                            type="button"
-                            className={styles.alertActionBtn}
-                            onClick={() => alertCtx.resolveAlert(alert._id)}
-                          >
-                            {t('resolveBtn')}
-                          </button>
+                          {(!isSos || alert.status === 'acknowledged') && (
+                            <button
+                              type="button"
+                              className={styles.alertActionBtn}
+                              onClick={() => alertCtx.resolveAlert(alert._id)}
+                            >
+                              {t('resolveBtn')}
+                            </button>
+                          )}
                         </>
                       }
                     />
@@ -146,6 +168,8 @@ export function AppShell({ children }) {
           </div>
         </main>
       </div>
+
+      <SosBar />
     </div>
   );
 }

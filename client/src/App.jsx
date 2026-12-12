@@ -7,12 +7,14 @@ import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { NotFound } from './pages/NotFound';
 import { PlaceholderPage } from './pages/PlaceholderPage';
+import { MessagesPage } from './pages/MessagesPage';
 import { FamilyToday } from './pages/family/FamilyToday';
 import { Elders } from './pages/family/Elders';
 import { ElderForm } from './pages/family/ElderForm';
 import { ElderDetail } from './pages/family/ElderDetail';
 import { CaregiverTasks } from './pages/caregiver/CaregiverTasks';
 import { DoctorAppointments } from './pages/doctor/DoctorAppointments';
+import { DoctorPatients } from './pages/doctor/DoctorPatients';
 import { AdminOverview } from './pages/admin/AdminOverview';
 
 function HomeRedirect() {
@@ -84,13 +86,23 @@ export function App() {
           }
         />
 
-        {/* Caregiver route */}
+        {/* Caregiver routes */}
         <Route
           path="/caregiver"
           element={
             <ProtectedRoute allowedRoles={['caregiver']}>
               <AppShell>
                 <CaregiverTasks />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/caregiver/messages"
+          element={
+            <ProtectedRoute allowedRoles={['caregiver']}>
+              <AppShell>
+                <MessagesPage />
               </AppShell>
             </ProtectedRoute>
           }
@@ -112,7 +124,27 @@ export function App() {
           element={
             <ProtectedRoute allowedRoles={['doctor']}>
               <AppShell>
-                <PlaceholderPage title="Patients" />
+                <DoctorPatients />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/elders/:id"
+          element={
+            <ProtectedRoute allowedRoles={['doctor']}>
+              <AppShell>
+                <ElderDetail />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/doctor/messages"
+          element={
+            <ProtectedRoute allowedRoles={['doctor']}>
+              <AppShell>
+                <MessagesPage />
               </AppShell>
             </ProtectedRoute>
           }

@@ -9,12 +9,16 @@ import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
 import { MedicineForm, formatTimeChip } from '../../components/medicine/MedicineForm';
 import { TodayDoses } from '../../components/medicine/TodayDoses';
+import { TaskForm } from '../../components/tasks/TaskForm';
+import { VitalForm } from '../../components/vitals/VitalForm';
+import { VitalsChart } from '../../components/vitals/VitalsChart';
+import { AppointmentList } from '../../components/appointments/AppointmentList';
+import { ElderChat } from '../../components/chat/ElderChat';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAlerts } from '../../context/AlertContext';
 import styles from './ElderPages.module.css';
 
-// Map scheduledTime hour (Asia/Kolkata) to PillGrid part of day
 function getDayPart(isoDate) {
   const hourStr = new Date(isoDate).toLocaleString('en-GB', {
     timeZone: 'Asia/Kolkata',
@@ -28,7 +32,6 @@ function getDayPart(isoDate) {
   return 'night';
 }
 
-// Build 7-day grid data from medicine logs
 function buildWeekGrid(logs, language) {
   const days = [];
   const slotMap = {};
@@ -75,6 +78,8 @@ export function ElderDetail() {
   const [elder, setElder] = useState(null);
   const [logs, setLogs] = useState([]);
   const [medicines, setMedicines] = useState([]);
+  const [tasks, setTasks] = useState([]);
+  const [latestVitals, setLatestVitals] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -84,6 +89,16 @@ export function ElderDetail() {
   const [showStopped, setShowStopped] = useState(false);
   const [stoppingMed, setStoppingMed] = useState(null);
   const [medActionError, setMedActionError] = useState('');
+
+  // Task UI states
+  const [taskFilter, setTaskFilter] = useState('all');
+  const [showTaskForm, setShowTaskForm] = useState(false);
+  const [editingTask, setEditingTask] = useState(null);
+  const [deletingTask, setDeletingTask] = useState(null);
+
+  // Vital UI states
+  const [vitalRefresh, setVitalRefresh] = useState(0);
+  const [deletingVital, setDeletingVital] = useState(null);
 
   // People lookup states
   const [cgEmail, setCgEmail] = useState('');
@@ -98,7 +113,7 @@ export function ElderDetail() {
 
   const canManage = user && (user.role === 'family' || user.role === 'admin');
   const canEditMedicines =
-    user && ['family', 'doctor', 'admin'].includes(user.role);
+    user && ['family', 'admin'].includes(user.role);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -109,15 +124,19 @@ export function ElderDetail() {
       const toStr = today.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
       const fromStr = sixDaysAgo.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
-      const [elderRes, logsRes, medsRes] = await Promise.all([
+      const [elderRes, logsRes, medsRes, tasksRes, latestRes] = await Promise.all([
         apiRequest(`/elders/${id}`),
         apiRequest(`/elders/${id}/logs?from=${fromStr}&to=${toStr}`),
         apiRequest(`/elders/${id}/medicines`),
+        apiRequest(`/elders/${id}/tasks`),
+        apiRequest(`/elders/${id}/vitals/latest`),
       ]);
 
       setElder(elderRes.data.elder);
       setLogs(logsRes.data.logs || []);
       setMedicines(medsRes.data.medicines || []);
+      setTasks(tasksRes.data.tasks || []);
+      setLatestVitals(latestRes.data.latest || {});
     } catch (err) {
       setError(err.message || 'Could not load elder profile.');
     } finally {
@@ -188,6 +207,31 @@ export function ElderDetail() {
     } catch (err) {
       setMedActionError(err.message || 'Could not stop medicine.');
       setStoppingMed(null);
+    }
+  };
+
+  const handleDeleteTask = async () => {
+    if (!deletingTask) return;
+    try {
+      await apiRequest(`/tasks/${deletingTask._id}`, { method: 'DELETE' });
+      setDeletingTask(null);
+      await loadData();
+    } catch (err) {
+      setError(err.message || 'Could not delete task.');
+      setDeletingTask(null);
+    }
+  };
+
+  const handleDeleteVital = async () => {
+    if (!deletingVital) return;
+    try {
+      await apiRequest(`/vitals/${deletingVital.id}`, { method: 'DELETE' });
+      setDeletingVital(null);
+      setVitalRefresh((v) => v + 1);
+      await loadData();
+    } catch (err) {
+      setError(err.message || 'Could not delete vital reading.');
+      setDeletingVital(null);
     }
   };
 
@@ -293,6 +337,83 @@ export function ElderDetail() {
     };
   });
 
+  const filteredTasks = tasks.filter((tk) =>
+    taskFilter === 'all' ? true : tk.status === taskFilter
+  );
+
+  const taskColumns = [
+    { key: 'title', label: t('taskTitleLabel') },
+    { key: 'caregiver', label: t('taskCaregiverLabel') },
+    { key: 'due', label: t('taskDueLabel') },
+    { key: 'status', label: 'Status' },
+    ...(canManage ? [{ key: 'actions', label: '' }] : []),
+  ];
+
+  const taskRows = filteredTasks.map((tk) => {
+    const isDone = tk.status === 'done';
+    const doneTime = tk.completedAt
+      ? new Date(tk.completedAt).toLocaleString('en-IN', {
+          dateStyle: 'short',
+          timeStyle: 'short',
+        })
+      : '';
+    return {
+      id: tk._id,
+      title: (
+        <div>
+          <div>{tk.title}</div>
+          {isDone && tk.notes && (
+            <div style={{ fontSize: '14px', color: 'var(--ink-soft)' }}>
+              {tk.notes}
+            </div>
+          )}
+        </div>
+      ),
+      caregiver: tk.assignedTo?.name || '—',
+      due: new Date(tk.dueTime).toLocaleString('en-IN', {
+        dateStyle: 'short',
+        timeStyle: 'short',
+      }),
+      status: isDone ? (
+        <span style={{ color: 'var(--teal-deep)', fontWeight: 600 }}>
+          {t('taskDoneWord')} {doneTime ? `(${doneTime})` : ''}
+        </span>
+      ) : (
+        <span>{t('taskPendingWord')}</span>
+      ),
+      actions: canManage ? (
+        <div style={{ display: 'flex', gap: '8px' }}>
+          <button
+            type="button"
+            className={styles.inlineBtn}
+            onClick={() => {
+              setEditingTask(tk);
+              setShowTaskForm(true);
+            }}
+          >
+            {t('editBtn')}
+          </button>
+          <button
+            type="button"
+            className={styles.inlineBtn}
+            style={{ borderColor: 'var(--kumkum)', color: 'var(--kumkum)' }}
+            onClick={() => setDeletingTask(tk)}
+          >
+            {t('removeItemBtn')}
+          </button>
+        </div>
+      ) : null,
+    };
+  });
+
+  const vitalLabels = [
+    { key: 'bp', label: t('vitalBp') },
+    { key: 'sugar', label: t('vitalSugar') },
+    { key: 'pulse', label: t('vitalPulse') },
+    { key: 'weight', label: t('vitalWeight') },
+    { key: 'temperature', label: t('vitalTemp') },
+  ];
+
   return (
     <div className={styles.page}>
       <DaySheet
@@ -390,8 +511,142 @@ export function ElderDetail() {
         )}
       </section>
 
-      {/* People section */}
+      {/* Tasks section */}
       <section className={styles.sectionBox}>
+        <div className={styles.headerRow} style={{ marginBottom: '12px' }}>
+          <h2 className={styles.sectionTitle} style={{ marginBottom: 0, borderBottom: 'none' }}>
+            {t('tasksTitle')}
+          </h2>
+          <div className={styles.row}>
+            {['all', 'pending', 'done'].map((f) => (
+              <button
+                key={f}
+                type="button"
+                className={styles.inlineBtn}
+                style={
+                  taskFilter === f
+                    ? { backgroundColor: 'var(--teal-deep)', color: 'var(--paper)', borderColor: 'var(--teal-deep)' }
+                    : {}
+                }
+                onClick={() => setTaskFilter(f)}
+              >
+                {f === 'all'
+                  ? t('filterAll')
+                  : f === 'pending'
+                  ? t('filterPending')
+                  : t('filterDone')}
+              </button>
+            ))}
+            {canManage && !showTaskForm && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setEditingTask(null);
+                  setShowTaskForm(true);
+                }}
+              >
+                {t('addTaskBtn')}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {showTaskForm && (
+          <TaskForm
+            elderId={id}
+            caregivers={elder.caregivers || []}
+            initialTask={editingTask}
+            onSaved={() => {
+              setShowTaskForm(false);
+              setEditingTask(null);
+              loadData();
+            }}
+            onCancel={() => {
+              setShowTaskForm(false);
+              setEditingTask(null);
+            }}
+          />
+        )}
+
+        {taskRows.length === 0 ? (
+          <p>{t('emptyElderTasks')}</p>
+        ) : (
+          <LedgerTable columns={taskColumns} rows={taskRows} />
+        )}
+      </section>
+
+      {/* Vitals section */}
+      <section className={styles.sectionBox}>
+        <h2 className={styles.sectionTitle}>{t('vitalsTitle')}</h2>
+
+        <h3 style={{ fontSize: 'var(--text-base)', marginBottom: '8px' }}>
+          {t('latestVitalsTitle')}
+        </h3>
+        <ul className={styles.plainList} style={{ marginBottom: '20px' }}>
+          {vitalLabels.map((item) => {
+            const r = latestVitals[item.key];
+            if (!r) {
+              return (
+                <li key={item.key}>
+                  {item.label}: {t('noReadingYet')}
+                </li>
+              );
+            }
+            const valText =
+              r.type === 'bp' ? `${r.value}/${r.value2} ${r.unit}` : `${r.value} ${r.unit}`;
+            const dateText = new Date(r.recordedAt).toLocaleString('en-IN', {
+              day: 'numeric',
+              month: 'short',
+              hour: 'numeric',
+              minute: '2-digit',
+            });
+            return (
+              <li key={item.key}>
+                <strong>{item.label}</strong> {valText}, {dateText}
+              </li>
+            );
+          })}
+        </ul>
+
+        <div style={{ marginBottom: '24px' }}>
+          <VitalForm
+            elderId={id}
+            onSaved={() => {
+              setVitalRefresh((v) => v + 1);
+              loadData();
+            }}
+          />
+        </div>
+
+        <h3 style={{ fontSize: 'var(--text-base)', marginBottom: '12px' }}>
+          {t('vitalsTrendTitle')}
+        </h3>
+        <VitalsChart
+          elderId={id}
+          refreshTrigger={vitalRefresh}
+          canDelete={canManage}
+          onRequestDelete={(row) => setDeletingVital(row)}
+        />
+      </section>
+
+      {/* Appointments section */}
+      <section className={styles.sectionBox}>
+        <h2 className={styles.sectionTitle}>{t('appointmentsTitle')}</h2>
+        <AppointmentList
+          elderId={id}
+          assignedDoctor={elder.doctor}
+          mode="family"
+        />
+      </section>
+
+      {/* Chat and Care notes section */}
+      <section className={styles.sectionBox}>
+        <h2 className={styles.sectionTitle}>{t('messagesTitle')}</h2>
+        <ElderChat elderId={id} />
+      </section>
+
+      {/* People section */}
+      <section id="people-section" className={styles.sectionBox}>
         <h2 className={styles.sectionTitle}>{t('peopleSection')}</h2>
 
         <p>
@@ -554,13 +809,8 @@ export function ElderDetail() {
       {/* Stop medicine confirmation dialog */}
       {stoppingMed && (
         <div className={styles.dialogBackdrop}>
-          <div
-            className={styles.dialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="stop-med-title"
-          >
-            <h2 id="stop-med-title">{t('stopMedTitle')}</h2>
+          <div className={styles.dialog} role="dialog" aria-modal="true">
+            <h2>{t('stopMedTitle')}</h2>
             <p>
               {t('stopMedConfirm')} <strong>{stoppingMed.name}</strong>?
             </p>
@@ -576,16 +826,51 @@ export function ElderDetail() {
         </div>
       )}
 
+      {/* Delete task confirmation dialog */}
+      {deletingTask && (
+        <div className={styles.dialogBackdrop}>
+          <div className={styles.dialog} role="dialog" aria-modal="true">
+            <h2>{t('deleteTaskTitle')}</h2>
+            <p>
+              {t('deleteTaskConfirm')} <strong>{deletingTask.title}</strong>?
+            </p>
+            <div className={styles.row}>
+              <Button variant="danger" onClick={handleDeleteTask}>
+                {t('deleteConfirmBtn')}
+              </Button>
+              <Button variant="secondary" onClick={() => setDeletingTask(null)}>
+                {t('cancelBtn')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete vital confirmation dialog */}
+      {deletingVital && (
+        <div className={styles.dialogBackdrop}>
+          <div className={styles.dialog} role="dialog" aria-modal="true">
+            <h2>{t('deleteVitalTitle')}</h2>
+            <p>
+              {t('deleteVitalConfirm')} ({deletingVital.fullDate})
+            </p>
+            <div className={styles.row}>
+              <Button variant="danger" onClick={handleDeleteVital}>
+                {t('deleteConfirmBtn')}
+              </Button>
+              <Button variant="secondary" onClick={() => setDeletingVital(null)}>
+                {t('cancelBtn')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Delete elder confirmation dialog */}
       {showDeleteDialog && (
         <div className={styles.dialogBackdrop}>
-          <div
-            className={styles.dialog}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="delete-dialog-title"
-          >
-            <h2 id="delete-dialog-title">{t('deleteConfirmTitle')}</h2>
+          <div className={styles.dialog} role="dialog" aria-modal="true">
+            <h2>{t('deleteConfirmTitle')}</h2>
             <p>
               {t('deleteConfirmBody')} <strong>{elder.name}</strong>?
             </p>

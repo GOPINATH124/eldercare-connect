@@ -208,7 +208,7 @@ export function MedicineForm({ elderId, initialMedicine, onSaved, onCancel }) {
 
       <div className={styles.row}>
         <Button type="submit" variant="primary" disabled={submitting}>
-          {submitting ? t('savingBtn') : t('saveElderBtn')}
+          {submitting ? t('savingBtn') : t('saveBtn')}
         </Button>
         <Button variant="secondary" onClick={onCancel}>
           {t('cancelBtn')}
