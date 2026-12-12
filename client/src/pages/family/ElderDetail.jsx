@@ -14,6 +14,7 @@ import { VitalForm } from '../../components/vitals/VitalForm';
 import { VitalsChart } from '../../components/vitals/VitalsChart';
 import { AppointmentList } from '../../components/appointments/AppointmentList';
 import { ElderChat } from '../../components/chat/ElderChat';
+import { DailySummary } from '../../components/summary/DailySummary';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAlerts } from '../../context/AlertContext';
@@ -446,6 +447,9 @@ export function ElderDetail() {
           )}
         </div>
       </DaySheet>
+
+      {/* Daily Summary */}
+      <DailySummary elderId={id} />
 
       {/* Today's doses */}
       <section className={styles.sectionBox}>

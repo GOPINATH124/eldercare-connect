@@ -6,7 +6,6 @@ import { StyleguidePage } from './pages/StyleguidePage';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { NotFound } from './pages/NotFound';
-import { PlaceholderPage } from './pages/PlaceholderPage';
 import { MessagesPage } from './pages/MessagesPage';
 import { FamilyToday } from './pages/family/FamilyToday';
 import { Elders } from './pages/family/Elders';
@@ -16,6 +15,7 @@ import { CaregiverTasks } from './pages/caregiver/CaregiverTasks';
 import { DoctorAppointments } from './pages/doctor/DoctorAppointments';
 import { DoctorPatients } from './pages/doctor/DoctorPatients';
 import { AdminOverview } from './pages/admin/AdminOverview';
+import { AdminUsers } from './pages/admin/AdminUsers';
 
 function HomeRedirect() {
   const { user, loading, roleHome } = useAuth();
@@ -166,7 +166,7 @@ export function App() {
           element={
             <ProtectedRoute allowedRoles={['admin']}>
               <AppShell>
-                <PlaceholderPage title="Users" />
+                <AdminUsers />
               </AppShell>
             </ProtectedRoute>
           }

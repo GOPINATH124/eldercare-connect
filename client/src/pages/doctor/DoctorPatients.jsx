@@ -4,6 +4,7 @@ import { apiRequest } from '../../api/client';
 import { DaySheet } from '../../components/ui/DaySheet';
 import { PillGrid } from '../../components/ui/PillGrid';
 import { Button } from '../../components/ui/Button';
+import { DailySummary } from '../../components/summary/DailySummary';
 import { useLanguage } from '../../context/LanguageContext';
 import styles from '../Dashboard.module.css';
 
@@ -165,6 +166,10 @@ export function DoctorPatients() {
                 </p>
 
                 <PillGrid data={weekData} language={language} />
+
+                <div style={{ marginTop: '16px' }}>
+                  <DailySummary elderId={elder._id} />
+                </div>
               </DaySheet>
             );
           })}

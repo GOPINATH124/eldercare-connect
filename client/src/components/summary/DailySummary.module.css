@@ -1,0 +1,82 @@
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+}
+
+.rangeGroup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.rangeBtn {
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  background: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-input);
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.rangeActive {
+  background-color: var(--teal-deep);
+  border-color: var(--teal-deep);
+  color: var(--paper);
+}
+
+.statsBox {
+  background-color: var(--jasmine);
+  border: 1px solid var(--line);
+  padding: var(--sp-4);
+  margin-bottom: var(--sp-4);
+}
+
+.statsList {
+  list-style: disc;
+  padding-left: var(--sp-5);
+  margin: 0 0 var(--sp-2);
+}
+
+.summaryText {
+  font-size: var(--text-md);
+  color: var(--ink);
+  margin-bottom: var(--sp-4);
+}
+
+.concernsTitle {
+  font-size: var(--text-base);
+  font-weight: 700;
+  margin-bottom: var(--sp-2);
+}
+
+.metaNote {
+  font-size: 14px;
+  color: var(--ink-soft);
+  margin-top: var(--sp-3);
+}
+
+.disclaimer {
+  font-size: 14px;
+  color: var(--ink-soft);
+  border-left: 3px solid var(--line);
+  padding-left: var(--sp-3);
+  margin-top: var(--sp-2);
+}
+
+.errorBox {
+  border: 1px solid var(--kumkum);
+  border-left: 4px solid var(--kumkum);
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
