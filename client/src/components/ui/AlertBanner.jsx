@@ -10,26 +10,37 @@ export function AlertBanner({
   severity = 'high',
   title,
   message,
+  meta,
+  actions,
   onDismiss,
   dismissLabel = 'Dismiss',
+  ariaLive = 'polite',
 }) {
   return (
     <div
       className={`${styles.banner} ${styles[severity] || styles.high}`}
-      role="status"
-      aria-live="polite"
+      role={ariaLive === 'assertive' ? 'alert' : 'status'}
+      aria-live={ariaLive}
     >
       <div className={styles.content}>
         <span className={styles.badge}>
           {title || SEVERITY_PREFIX[severity] || SEVERITY_PREFIX.info}
         </span>
         <span className={styles.message}>{message}</span>
+        {meta && (
+          <span style={{ fontSize: '14px', color: 'var(--ink-soft)' }}>
+            {meta}
+          </span>
+        )}
       </div>
-      {onDismiss && (
-        <button type="button" className={styles.dismiss} onClick={onDismiss}>
-          {dismissLabel}
-        </button>
-      )}
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        {actions}
+        {onDismiss && (
+          <button type="button" className={styles.dismiss} onClick={onDismiss}>
+            {dismissLabel}
+          </button>
+        )}
+      </div>
     </div>
   );
 }

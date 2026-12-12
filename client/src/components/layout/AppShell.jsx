@@ -1,7 +1,10 @@
 import { NavLink, useNavigate } from 'react-router-dom';
 import { LanguageToggle } from '../ui/LanguageToggle';
+import { AlertBanner } from '../ui/AlertBanner';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useSocket } from '../../context/SocketContext';
+import { useAlerts } from '../../context/AlertContext';
 import styles from './AppShell.module.css';
 
 const NAV_LINKS = {
@@ -29,10 +32,14 @@ const ROLE_LABELS = {
 
 export function AppShell({ children }) {
   const { user, logout } = useAuth();
-  const { language, setLanguage } = useLanguage();
+  const { language, setLanguage, t } = useLanguage();
+  const socketCtx = useSocket();
+  const alertCtx = useAlerts();
   const navigate = useNavigate();
 
   const links = NAV_LINKS[user?.role] || [];
+  const connected = Boolean(socketCtx?.connected);
+  const alerts = alertCtx?.alerts || [];
 
   const handleLogout = () => {
     logout();
@@ -47,8 +54,11 @@ export function AppShell({ children }) {
 
       <header className={styles.header}>
         <div className={styles.headerInner}>
-          <span className={styles.brand}>ElderCare Connect</span>
+          <span className={styles.brand}>{t('appTitle')}</span>
           <div className={styles.headerRight}>
+            <span className={styles.connStatus} aria-live="polite">
+              {connected ? t('liveStatus') : t('reconnectingStatus')}
+            </span>
             <span className={styles.userMeta}>
               {user?.name} ({ROLE_LABELS[user?.role] || user?.role})
             </span>
@@ -81,7 +91,59 @@ export function AppShell({ children }) {
         </nav>
 
         <main id="main-content" className={styles.main}>
-          <div className={styles.mainInner}>{children}</div>
+          <div className={styles.mainInner}>
+            {alerts.length > 0 && (
+              <div className={styles.globalAlerts}>
+                {alerts.map((alert) => {
+                  const isUrgent =
+                    alert.type === 'sos' || alert.type === 'missed_dose';
+                  const elderName = alert.elder?.name ? `${alert.elder.name}: ` : '';
+                  const timeStr = alert.createdAt
+                    ? new Date(alert.createdAt).toLocaleTimeString('en-IN', {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })
+                    : '';
+
+                  return (
+                    <AlertBanner
+                      key={alert._id}
+                      ariaLive="assertive"
+                      severity={isUrgent ? 'high' : 'medium'}
+                      title={
+                        isUrgent
+                          ? `▲ ${alert.type.replace('_', ' ')}`
+                          : `● ${alert.type.replace('_', ' ')}`
+                      }
+                      message={`${elderName}${alert.message}`}
+                      meta={timeStr}
+                      actions={
+                        <>
+                          {alert.status === 'open' && (
+                            <button
+                              type="button"
+                              className={styles.alertActionBtn}
+                              onClick={() => alertCtx.acknowledgeAlert(alert._id)}
+                            >
+                              {t('acknowledgeBtn')}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className={styles.alertActionBtn}
+                            onClick={() => alertCtx.resolveAlert(alert._id)}
+                          >
+                            {t('resolveBtn')}
+                          </button>
+                        </>
+                      }
+                    />
+                  );
+                })}
+              </div>
+            )}
+            {children}
+          </div>
         </main>
       </div>
     </div>

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { apiRequest } from '../../api/client';
-import { AlertBanner } from '../../components/ui/AlertBanner';
 import { DaySheet } from '../../components/ui/DaySheet';
 import { Button } from '../../components/ui/Button';
 import { useLanguage } from '../../context/LanguageContext';
@@ -11,7 +10,6 @@ export function FamilyToday() {
   const { language } = useLanguage();
   const navigate = useNavigate();
   const [elders, setElders] = useState([]);
-  const [alerts, setAlerts] = useState([]);
   const [logSummary, setLogSummary] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -28,16 +26,10 @@ export function FamilyToday() {
     setLoading(true);
     setError('');
     try {
-      const [eldersRes, alertsRes] = await Promise.all([
-        apiRequest('/elders'),
-        apiRequest('/alerts?status=open'),
-      ]);
-
+      const eldersRes = await apiRequest('/elders');
       const elderList = eldersRes.data.elders || [];
       setElders(elderList);
-      setAlerts(alertsRes.data.alerts || []);
 
-      // Fetch today's medicine logs for each elder
       const entries = await Promise.all(
         elderList.map(async (elder) => {
           const logsRes = await apiRequest(
@@ -79,27 +71,6 @@ export function FamilyToday() {
   return (
     <div className={styles.page}>
       <h1 className={styles.pageTitle}>Today</h1>
-
-      {alerts.length > 0 && (
-        <div className={styles.alertStack}>
-          {alerts.map((alert) => {
-            const isUrgent =
-              alert.type === 'missed_dose' || alert.type === 'inactivity';
-            return (
-              <AlertBanner
-                key={alert._id}
-                severity={isUrgent ? 'high' : 'medium'}
-                title={
-                  isUrgent
-                    ? `▲ ${alert.type.replace('_', ' ')}`
-                    : `● ${alert.type.replace('_', ' ')}`
-                }
-                message={alert.message}
-              />
-            );
-          })}
-        </div>
-      )}
 
       {elders.length === 0 ? (
         <div className={styles.emptyBox}>

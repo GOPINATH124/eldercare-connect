@@ -2,12 +2,14 @@ import { useCallback, useEffect, useState } from 'react';
 import { apiRequest } from '../../api/client';
 import { DaySheet } from '../../components/ui/DaySheet';
 import { Button } from '../../components/ui/Button';
+import { TodayDoses } from '../../components/medicine/TodayDoses';
 import { useLanguage } from '../../context/LanguageContext';
 import styles from '../Dashboard.module.css';
 
 export function CaregiverTasks() {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const [tasks, setTasks] = useState([]);
+  const [elders, setElders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -18,15 +20,19 @@ export function CaregiverTasks() {
     { weekday: 'long' }
   );
 
-  const loadTasks = useCallback(async () => {
+  const loadData = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const res = await apiRequest('/tasks/my');
-      const list = (res.data.tasks || []).sort(
+      const [tasksRes, eldersRes] = await Promise.all([
+        apiRequest('/tasks/my'),
+        apiRequest('/elders'),
+      ]);
+      const list = (tasksRes.data.tasks || []).sort(
         (a, b) => new Date(a.dueTime) - new Date(b.dueTime)
       );
       setTasks(list);
+      setElders(eldersRes.data.elders || []);
     } catch (err) {
       setError(err.message || 'Could not load your tasks.');
     } finally {
@@ -35,8 +41,8 @@ export function CaregiverTasks() {
   }, []);
 
   useEffect(() => {
-    loadTasks();
-  }, [loadTasks]);
+    loadData();
+  }, [loadData]);
 
   if (loading) {
     return <p>Loading your tasks...</p>;
@@ -46,8 +52,8 @@ export function CaregiverTasks() {
     return (
       <div className={styles.errorBox} role="alert">
         <p className={styles.errorText}>{error}</p>
-        <Button variant="secondary" onClick={loadTasks}>
-          Try again
+        <Button variant="secondary" onClick={loadData}>
+          {t('tryAgainBtn')}
         </Button>
       </div>
     );
@@ -83,6 +89,29 @@ export function CaregiverTasks() {
             })}
           </ul>
         </DaySheet>
+      )}
+
+      <h2 className={styles.pageTitle} style={{ fontSize: 'var(--text-lg)' }}>
+        {t('todayDosesTitle')}
+      </h2>
+
+      {elders.length === 0 ? (
+        <div className={styles.emptyBox}>
+          <p>{t('emptyTodayDoses')}</p>
+        </div>
+      ) : (
+        <div className={styles.sheetStack}>
+          {elders.map((elder) => (
+            <DaySheet
+              key={elder._id}
+              dateNumeral={dateNumeral}
+              weekday={weekday}
+              meta={elder.name}
+            >
+              <TodayDoses elderId={elder._id} />
+            </DaySheet>
+          ))}
+        </div>
       )}
     </div>
   );

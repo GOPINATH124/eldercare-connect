@@ -7,8 +7,11 @@ import { DoseMark } from '../../components/ui/DoseMark';
 import { LedgerTable } from '../../components/ui/LedgerTable';
 import { Button } from '../../components/ui/Button';
 import { Field } from '../../components/ui/Field';
+import { MedicineForm, formatTimeChip } from '../../components/medicine/MedicineForm';
+import { TodayDoses } from '../../components/medicine/TodayDoses';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { useAlerts } from '../../context/AlertContext';
 import styles from './ElderPages.module.css';
 
 // Map scheduledTime hour (Asia/Kolkata) to PillGrid part of day
@@ -66,11 +69,21 @@ export function ElderDetail() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { language, t } = useLanguage();
+  const alertCtx = useAlerts();
+  const refreshKey = alertCtx?.refreshKey || 0;
 
   const [elder, setElder] = useState(null);
   const [logs, setLogs] = useState([]);
+  const [medicines, setMedicines] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  // Medicine UI states
+  const [showMedForm, setShowMedForm] = useState(false);
+  const [editingMed, setEditingMed] = useState(null);
+  const [showStopped, setShowStopped] = useState(false);
+  const [stoppingMed, setStoppingMed] = useState(null);
+  const [medActionError, setMedActionError] = useState('');
 
   // People lookup states
   const [cgEmail, setCgEmail] = useState('');
@@ -84,6 +97,8 @@ export function ElderDetail() {
   const [deleting, setDeleting] = useState(false);
 
   const canManage = user && (user.role === 'family' || user.role === 'admin');
+  const canEditMedicines =
+    user && ['family', 'doctor', 'admin'].includes(user.role);
 
   const loadData = useCallback(async () => {
     setLoading(true);
@@ -94,13 +109,15 @@ export function ElderDetail() {
       const toStr = today.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
       const fromStr = sixDaysAgo.toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
 
-      const [elderRes, logsRes] = await Promise.all([
+      const [elderRes, logsRes, medsRes] = await Promise.all([
         apiRequest(`/elders/${id}`),
         apiRequest(`/elders/${id}/logs?from=${fromStr}&to=${toStr}`),
+        apiRequest(`/elders/${id}/medicines`),
       ]);
 
       setElder(elderRes.data.elder);
       setLogs(logsRes.data.logs || []);
+      setMedicines(medsRes.data.medicines || []);
     } catch (err) {
       setError(err.message || 'Could not load elder profile.');
     } finally {
@@ -110,7 +127,7 @@ export function ElderDetail() {
 
   useEffect(() => {
     loadData();
-  }, [loadData]);
+  }, [loadData, refreshKey]);
 
   const handleLookup = async (role) => {
     const email = role === 'caregiver' ? cgEmail.trim() : docEmail.trim();
@@ -121,7 +138,6 @@ export function ElderDetail() {
       setDocError('');
       setDocMatch(null);
     }
-
     if (!email) return;
 
     try {
@@ -160,6 +176,21 @@ export function ElderDetail() {
     }
   };
 
+  const handleStopMedicine = async () => {
+    if (!stoppingMed) return;
+    setMedActionError('');
+    try {
+      await apiRequest(`/elders/${id}/medicines/${stoppingMed._id}`, {
+        method: 'DELETE',
+      });
+      setStoppingMed(null);
+      await loadData();
+    } catch (err) {
+      setMedActionError(err.message || 'Could not stop medicine.');
+      setStoppingMed(null);
+    }
+  };
+
   const handleDelete = async () => {
     setDeleting(true);
     try {
@@ -193,6 +224,74 @@ export function ElderDetail() {
   );
 
   const weekData = buildWeekGrid(logs, language);
+  const visibleMedicines = showStopped
+    ? medicines
+    : medicines.filter((m) => m.active);
+
+  const medColumns = [
+    { key: 'name', label: t('medNameLabel') },
+    { key: 'dosage', label: t('dosageLabel') },
+    { key: 'times', label: t('timesLabel') },
+    { key: 'dates', label: t('startDateLabel') },
+    { key: 'status', label: 'Status' },
+    ...(canEditMedicines ? [{ key: 'actions', label: '' }] : []),
+  ];
+
+  const medRows = visibleMedicines.map((med) => {
+    const startStr = new Date(med.startDate).toLocaleDateString('en-IN');
+    const endStr = med.endDate
+      ? ` – ${new Date(med.endDate).toLocaleDateString('en-IN')}`
+      : '';
+
+    return {
+      id: med._id,
+      name: med.name,
+      dosage: med.dosage,
+      times: (
+        <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap' }}>
+          {(med.times || []).map((tm) => (
+            <span
+              key={tm}
+              style={{
+                padding: '2px 8px',
+                border: '1px solid var(--line)',
+                background: 'var(--jasmine)',
+                fontSize: '14px',
+              }}
+            >
+              {formatTimeChip(tm)}
+            </span>
+          ))}
+        </div>
+      ),
+      dates: `${startStr}${endStr}`,
+      status: med.active ? t('activeStatus') : t('stoppedStatus'),
+      actions: canEditMedicines ? (
+        <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className={styles.inlineBtn}
+            onClick={() => {
+              setEditingMed(med);
+              setShowMedForm(true);
+            }}
+          >
+            {t('editBtn')}
+          </button>
+          {canManage && med.active && (
+            <button
+              type="button"
+              className={styles.inlineBtn}
+              style={{ borderColor: 'var(--kumkum)', color: 'var(--kumkum)' }}
+              onClick={() => setStoppingMed(med)}
+            >
+              {t('stopBtn')}
+            </button>
+          )}
+        </div>
+      ) : null,
+    };
+  });
 
   return (
     <div className={styles.page}>
@@ -226,6 +325,70 @@ export function ElderDetail() {
           )}
         </div>
       </DaySheet>
+
+      {/* Today's doses */}
+      <section className={styles.sectionBox}>
+        <h2 className={styles.sectionTitle}>{t('todayDosesTitle')}</h2>
+        <TodayDoses elderId={id} onDoseMarked={loadData} />
+      </section>
+
+      {/* Medicines section */}
+      <section className={styles.sectionBox}>
+        <div className={styles.headerRow} style={{ marginBottom: '12px' }}>
+          <h2 className={styles.sectionTitle} style={{ marginBottom: 0, borderBottom: 'none' }}>
+            {t('medicinesTitle')}
+          </h2>
+          <div className={styles.row}>
+            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={showStopped}
+                onChange={(e) => setShowStopped(e.target.checked)}
+              />
+              <span>{t('showStoppedLabel')}</span>
+            </label>
+            {canEditMedicines && !showMedForm && (
+              <Button
+                variant="primary"
+                onClick={() => {
+                  setEditingMed(null);
+                  setShowMedForm(true);
+                }}
+              >
+                {t('addMedicineBtn')}
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {medActionError && (
+          <div className={styles.errorBox} role="alert" aria-live="polite" style={{ marginBottom: '12px' }}>
+            <span className={styles.errorText}>{medActionError}</span>
+          </div>
+        )}
+
+        {showMedForm && (
+          <MedicineForm
+            elderId={id}
+            initialMedicine={editingMed}
+            onSaved={() => {
+              setShowMedForm(false);
+              setEditingMed(null);
+              loadData();
+            }}
+            onCancel={() => {
+              setShowMedForm(false);
+              setEditingMed(null);
+            }}
+          />
+        )}
+
+        {visibleMedicines.length === 0 ? (
+          <p>{t('emptyMedicines')}</p>
+        ) : (
+          <LedgerTable columns={medColumns} rows={medRows} />
+        )}
+      </section>
 
       {/* People section */}
       <section className={styles.sectionBox}>
@@ -388,7 +551,32 @@ export function ElderDetail() {
         )}
       </section>
 
-      {/* Delete confirmation dialog */}
+      {/* Stop medicine confirmation dialog */}
+      {stoppingMed && (
+        <div className={styles.dialogBackdrop}>
+          <div
+            className={styles.dialog}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stop-med-title"
+          >
+            <h2 id="stop-med-title">{t('stopMedTitle')}</h2>
+            <p>
+              {t('stopMedConfirm')} <strong>{stoppingMed.name}</strong>?
+            </p>
+            <div className={styles.row}>
+              <Button variant="danger" onClick={handleStopMedicine}>
+                {t('yesStopBtn')}
+              </Button>
+              <Button variant="secondary" onClick={() => setStoppingMed(null)}>
+                {t('cancelBtn')}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Delete elder confirmation dialog */}
       {showDeleteDialog && (
         <div className={styles.dialogBackdrop}>
           <div

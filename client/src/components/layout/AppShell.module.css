@@ -58,6 +58,34 @@
   color: var(--paper);
 }
 
+.connStatus {
+  font-size: 14px;
+  font-weight: 600;
+  padding: 2px var(--sp-2);
+  border: 1px solid var(--zari);
+  color: var(--paper);
+}
+
+.globalAlerts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-5);
+}
+
+.alertActionBtn {
+  min-height: 40px;
+  padding: 0 var(--sp-3);
+  background: var(--paper);
+  border: 1px solid var(--ink);
+  border-radius: var(--r-input);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .logoutBtn {
   min-height: 40px;
   padding: 0 var(--sp-3);
