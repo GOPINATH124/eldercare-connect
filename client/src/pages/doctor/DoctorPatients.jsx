@@ -5,6 +5,7 @@ import { DaySheet } from '../../components/ui/DaySheet';
 import { PillGrid } from '../../components/ui/PillGrid';
 import { Button } from '../../components/ui/Button';
 import { DailySummary } from '../../components/summary/DailySummary';
+import { AskRecords } from '../../components/records/AskRecords';
 import { useLanguage } from '../../context/LanguageContext';
 import styles from '../Dashboard.module.css';
 
@@ -169,6 +170,10 @@ export function DoctorPatients() {
 
                 <div style={{ marginTop: '16px' }}>
                   <DailySummary elderId={elder._id} />
+                </div>
+
+                <div style={{ marginTop: '16px' }}>
+                  <AskRecords elderId={elder._id} hasReadyDocs />
                 </div>
               </DaySheet>
             );

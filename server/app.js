@@ -17,6 +17,8 @@ const appointmentRoutes = require('./routes/appointmentRoutes');
 const messageRoutes = require('./routes/messageRoutes');
 const summaryRoutes = require('./routes/summaryRoutes');
 const voiceRoutes = require('./routes/voiceRoutes');
+const documentRoutes = require('./routes/documentRoutes');
+const agentRoutes = require('./routes/agentRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -54,6 +56,8 @@ app.use('/api', appointmentRoutes);
 app.use('/api', messageRoutes);
 app.use('/api', summaryRoutes);
 app.use('/api', voiceRoutes);
+app.use('/api', documentRoutes);
+app.use('/api', agentRoutes);
 
 // Central error handler (must be after all routes)
 app.use(errorHandler);

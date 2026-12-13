@@ -10,7 +10,7 @@ const alertSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['missed_dose', 'inactivity', 'sos', 'vitals', 'voice_unconfirmed'],
+      enum: ['missed_dose', 'inactivity', 'sos', 'vitals', 'voice_unconfirmed', 'agent_notice'],
       required: true,
     },
     message: {

@@ -5,6 +5,7 @@ const Alert = require('../models/Alert');
 const VoiceCall = require('../models/VoiceCall');
 const { emitToElder } = require('../config/socket');
 const { placeReminderCall, isVoiceConfigured } = require('../services/voiceService');
+const { runCareAgent } = require('../services/agentService');
 
 // Get current date/time parts in Asia/Kolkata (IST)
 const getKolkataNow = () => {
@@ -108,6 +109,10 @@ const runReminderCheck = async () => {
               message: `Voice reminder for ${medName} was not confirmed after ${calls.length} attempt(s)`,
             });
             emitToElder(pLog.elder, 'alert:new', vAlert);
+            runCareAgent(pLog.elder, {
+              triggerType: 'alert',
+              triggerAlertId: vAlert._id,
+            }).catch(() => {});
           }
         }
       }
@@ -150,6 +155,13 @@ const runReminderCheck = async () => {
 
       // Emit real-time alert to the elder's room
       emitToElder(log.elder, 'alert:new', alert);
+
+      if (severity === 'high') {
+        runCareAgent(log.elder, {
+          triggerType: 'alert',
+          triggerAlertId: alert._id,
+        }).catch(() => {});
+      }
     }
   } catch (error) {
     // Log error without crashing the server

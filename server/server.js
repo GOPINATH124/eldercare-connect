@@ -4,6 +4,7 @@ const connectDB = require('./config/db');
 const { initSocket } = require('./config/socket');
 const { startReminderJob } = require('./jobs/reminderJob');
 const { startInactivityJob } = require('./jobs/inactivityJob');
+const { startApprovalExpiryJob } = require('./jobs/approvalExpiryJob');
 const app = require('./app');
 
 // Load environment variables from .env
@@ -20,6 +21,7 @@ const startServer = async () => {
   await connectDB();
   startReminderJob();
   startInactivityJob();
+  startApprovalExpiryJob();
   server.listen(PORT, () => {
     console.log(`Server running on port ${PORT}`);
   });

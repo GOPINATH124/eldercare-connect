@@ -90,3 +90,42 @@ npm test
    - If `TWILIO_TTS_VOICE` is left empty for `ta-IN`, Twilio plays static `.mp3` files from `server/public/voice/` (see [server/public/voice/README.md](server/public/voice/README.md)).
 5. **Rule-based speech confirmation (optional):**
    - Set `VOICE_SPEECH_ENABLED=true` and `VOICE_SPEECH_MIN_CONFIDENCE=0.6` in `server/.env` to accept spoken `"yes"`/`"ஆம்"` or `"no"`/`"இன்னும் இல்லை"` alongside keypad `1`/`2`. Only outcome, `method` (`keypad`|`speech`), and `confidence` are stored (never audio or transcripts).
+
+---
+
+## RAG Health Records Assistant (Atlas Vector Search)
+For local development, keep `RAG_SEARCH_MODE=local` in `server/.env`.
+To use **MongoDB Atlas Vector Search** (`RAG_SEARCH_MODE=atlas`), create a Search Index named **`vector_index`** on the **`documentchunks`** collection with `numDimensions` matching `EMBEDDING_DIMENSIONS` (default `768`):
+```json
+{
+  "fields": [
+    {
+      "type": "vector",
+      "path": "embedding",
+      "numDimensions": 768,
+      "similarity": "cosine"
+    },
+    {
+      "type": "filter",
+      "path": "elder"
+    }
+  ]
+}
+```
+
+---
+
+## Care Agent (Gemini Function Calling & Human Approval)
+When `AGENT_ENABLED=true` in `server/.env`, the Care Agent automatically investigates high-severity `missed_dose` alerts, `inactivity` alerts, and `voice_unconfirmed` alerts (or manual triggers via `POST /api/elders/:id/agent/run`).
+
+### Whitelisted Tools
+| Tool | Category | Approval Needed? |
+| :--- | :--- | :--- |
+| `getRecentLogs`, `getRecentVitals`, `getOpenAlerts`, `getTaskStatus`, `searchRecords` | Read-only | No |
+| `notifyFamily` (`agent_notice`), `requestCaregiverCheck` (1 task), `saveReport` | Low-risk action | No |
+| `proposeAppointment` | Doctor booking | **Yes** (Family/Admin must approve via `PUT /api/approvals/:id/approve`) |
+
+### Safety Limits
+- `elderId` is injected by the server context (never a model parameter).
+- Cooldown (`AGENT_COOLDOWN_MINUTES=30`), max steps (`AGENT_MAX_STEPS=6`), 30s model timeout, and approval expiry (`AGENT_APPROVAL_HOURS=24`).
+- Every model message, tool call, result, and blocked call is recorded in `AgentStep`.

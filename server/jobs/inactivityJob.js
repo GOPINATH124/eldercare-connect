@@ -4,6 +4,7 @@ const MedicineLog = require('../models/MedicineLog');
 const Task = require('../models/Task');
 const Alert = require('../models/Alert');
 const { emitToElder } = require('../config/socket');
+const { runCareAgent } = require('../services/agentService');
 
 // Rule-based inactivity check (no AI)
 const runInactivityCheck = async () => {
@@ -48,6 +49,10 @@ const runInactivityCheck = async () => {
           });
 
           emitToElder(elder._id, 'alert:new', alert);
+          runCareAgent(elder._id, {
+            triggerType: 'alert',
+            triggerAlertId: alert._id,
+          }).catch(() => {});
         }
       }
     }

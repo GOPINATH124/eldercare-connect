@@ -67,6 +67,19 @@ Protected endpoints require the header: `Authorization: Bearer <jwt_token>`.
 | Voice | `POST` | `/api/voice/twiml/:logId` | Twilio Webhook (`X-Twilio-Signature`) | Form-encoded | TwiML `<Response><Gather>...</Gather></Response>` (`dtmf` or `dtmf speech`) |
 | Voice | `POST` | `/api/voice/gather/:logId` | Twilio Webhook (`X-Twilio-Signature`) | `Digits`, `SpeechResult`, `Confidence`, `CallSid` | TwiML thank-you / repeat |
 | Voice | `POST` | `/api/voice/status` | Twilio Webhook (`X-Twilio-Signature`) | `CallSid`, `CallStatus` | `200 OK` |
+| Documents | `POST` | `/api/elders/:elderId/documents` | Linked `family`, `doctor`, `admin` | Multipart (`file`, `title`, `type`) | `{ "success": true, "message": "Document uploaded and indexed successfully", "data": { "document" } }` |
+| Documents | `GET` | `/api/elders/:elderId/documents` | Linked user / `admin` | — | `{ "success": true, "message": "Documents fetched successfully", "data": { "documents": [] } }` |
+| Documents | `GET` | `/api/documents/:id/file` | Linked user / `admin` | — | Decrypted PDF/TXT file stream |
+| Documents | `DELETE` | `/api/documents/:id` | Uploader's `family`, uploading `doctor`, `admin` | — | `{ "success": true, "message": "Document deleted successfully", "data": null }` |
+| RAG | `POST` | `/api/elders/:elderId/ask` | Linked user / `admin` (max 20/hr) | `{ "question", "language": "en" \| "ta" }` | `{ "success": true, "message": "Answer generated from uploaded records", "data": { "answer", "sources": [{ "number", "documentId", "documentTitle", "chunkIndex", "snippet" }], "found", "source", "disclaimer" } }` |
+| RAG | `GET` | `/api/elders/:elderId/questions` | Linked user / `admin` (own history) | — | `{ "success": true, "message": "Question history fetched successfully", "data": { "questions": [] } }` |
+| RAG | `PUT` | `/api/questions/:id/feedback` | Question owner | `{ "helpful": true }` | `{ "success": true, "message": "Feedback saved", "data": { "question" } }` |
+| Agent | `POST` | `/api/elders/:id/agent/run` | Linked `family`, `admin` | `{ "language": "en" \| "ta" }` | `{ "success": true, "message": "Care Agent run completed", "data": { "runId", "status" } }` |
+| Agent | `GET` | `/api/elders/:id/agent/runs` | Linked user / `admin` | — | `{ "success": true, "message": "Agent runs fetched successfully", "data": { "runs": [] } }` |
+| Agent | `GET` | `/api/agent/runs/:id` | Linked user / `admin` | — | `{ "success": true, "message": "Agent run fetched successfully", "data": { "run", "steps": [] } }` |
+| Approvals | `GET` | `/api/elders/:id/approvals` | Linked `family`, `admin` | Query: `?status=pending` | `{ "success": true, "message": "Approvals fetched successfully", "data": { "approvals": [] } }` |
+| Approvals | `PUT` | `/api/approvals/:id/approve` | Linked `family`, `admin` | — | `{ "success": true, "message": "Approval accepted and appointment requested", "data": { "approval", "appointment" } }` |
+| Approvals | `PUT` | `/api/approvals/:id/reject` | Linked `family`, `admin` | — | `{ "success": true, "message": "Approval rejected", "data": { "approval" } }` |
 | Admin | `GET` | `/api/admin/users` | `admin` | Query: `?role=&isActive=&page=1&limit=20` | `{ "success": true, "message": "Users fetched successfully", "data": { "users": [], "pagination": {} } }` |
 | Admin | `POST` | `/api/admin/users` | `admin` | `{ "name", "email", "password", "phone", "role" }` | `{ "success": true, "message": "User created successfully", "data": { "user" } }` |
 | Admin | `PUT` | `/api/admin/users/:id/status` | `admin` | `{ "isActive": true }` | `{ "success": true, "message": "User activated successfully", "data": { "user" } }` |

@@ -16,6 +16,8 @@ import { AppointmentList } from '../../components/appointments/AppointmentList';
 import { ElderChat } from '../../components/chat/ElderChat';
 import { DailySummary } from '../../components/summary/DailySummary';
 import { VoiceReminders } from '../../components/voice/VoiceReminders';
+import { DocumentList } from '../../components/records/DocumentList';
+import { AskRecords } from '../../components/records/AskRecords';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAlerts } from '../../context/AlertContext';
@@ -101,6 +103,7 @@ export function ElderDetail() {
   // Vital UI states
   const [vitalRefresh, setVitalRefresh] = useState(0);
   const [deletingVital, setDeletingVital] = useState(null);
+  const [readyDocsCount, setReadyDocsCount] = useState(0);
 
   // People lookup states
   const [cgEmail, setCgEmail] = useState('');
@@ -657,6 +660,18 @@ export function ElderDetail() {
           <VoiceReminders elder={elder} onUpdated={loadData} />
         </section>
       )}
+
+      {/* Records & Ask the Records */}
+      <section className={styles.sectionBox}>
+        <h2 className={styles.sectionTitle}>{t('recordsTitle')}</h2>
+        <DocumentList
+          elderId={id}
+          readOnly={user?.role === 'doctor'}
+          onReadyCountChange={setReadyDocsCount}
+        />
+      </section>
+
+      <AskRecords elderId={id} hasReadyDocs={readyDocsCount > 0} />
 
       {/* People section */}
       <section id="people-section" className={styles.sectionBox}>
