@@ -1,4 +1,4 @@
-import { NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { LanguageToggle } from '../ui/LanguageToggle';
 import { AlertBanner } from '../ui/AlertBanner';
 import { SosBar } from '../sos/SosBar';
@@ -46,6 +46,7 @@ export function AppShell({ children }) {
   const connected = Boolean(socketCtx?.connected);
   const hasNewMessage = Boolean(socketCtx?.hasNewMessage);
   const alerts = alertCtx?.alerts || [];
+  const approvalBanner = alertCtx?.approvalBanner || null;
 
   const handleLogout = () => {
     logout();
@@ -112,6 +113,26 @@ export function AppShell({ children }) {
 
         <main id="main-content" className={styles.main}>
           <div className={styles.mainInner}>
+            {approvalBanner && (
+              <div className={styles.globalAlerts}>
+                <AlertBanner
+                  severity="info"
+                  ariaLive="polite"
+                  title="ℹ Care assistant"
+                  message={t('approvalBannerMsg')}
+                  onDismiss={alertCtx.dismissApprovalBanner}
+                  actions={
+                    <Link
+                      to={`/family/elders/${approvalBanner.elderId}#approvals-panel`}
+                      className={styles.alertActionBtn}
+                      style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none' }}
+                    >
+                      {t('openLink')}
+                    </Link>
+                  }
+                />
+              </div>
+            )}
             {alerts.length > 0 && (
               <div className={styles.globalAlerts}>
                 {alerts.map((alert) => {
@@ -128,10 +149,12 @@ export function AppShell({ children }) {
                   return (
                     <AlertBanner
                       key={alert._id}
-                      ariaLive="assertive"
+                      ariaLive={isSos ? 'assertive' : 'polite'}
                       severity={isUrgent ? 'high' : 'medium'}
                       title={
-                        alert.type === 'voice_unconfirmed'
+                        alert.type === 'agent_notice'
+                          ? t('careNoticeBanner')
+                          : alert.type === 'voice_unconfirmed'
                           ? '● Voice reminder unconfirmed'
                           : isUrgent
                           ? `▲ ${alert.type.replace('_', ' ')}`

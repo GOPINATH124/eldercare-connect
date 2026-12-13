@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { apiRequest } from '../../api/client';
 import { DaySheet } from '../../components/ui/DaySheet';
 import { Button } from '../../components/ui/Button';
+import { ApprovalPanel } from '../../components/agent/ApprovalPanel';
 import { useLanguage } from '../../context/LanguageContext';
 import styles from '../Dashboard.module.css';
 
@@ -71,6 +72,15 @@ export function FamilyToday() {
   return (
     <div className={styles.page}>
       <h1 className={styles.pageTitle}>Today</h1>
+
+      {elders.map((elder) => (
+        <ApprovalPanel
+          key={`ap-${elder._id}`}
+          elderId={elder._id}
+          elderName={elder.name}
+          onChanged={loadData}
+        />
+      ))}
 
       {elders.length === 0 ? (
         <div className={styles.emptyBox}>

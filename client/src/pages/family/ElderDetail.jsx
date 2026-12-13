@@ -18,6 +18,8 @@ import { DailySummary } from '../../components/summary/DailySummary';
 import { VoiceReminders } from '../../components/voice/VoiceReminders';
 import { DocumentList } from '../../components/records/DocumentList';
 import { AskRecords } from '../../components/records/AskRecords';
+import { CareReview } from '../../components/agent/CareReview';
+import { ApprovalPanel } from '../../components/agent/ApprovalPanel';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAlerts } from '../../context/AlertContext';
@@ -452,6 +454,9 @@ export function ElderDetail() {
         </div>
       </DaySheet>
 
+      {/* Pending Care Assistant Approvals */}
+      <ApprovalPanel elderId={id} elderName={elder.name} onChanged={loadData} />
+
       {/* Daily Summary */}
       <DailySummary elderId={id} />
 
@@ -672,6 +677,12 @@ export function ElderDetail() {
       </section>
 
       <AskRecords elderId={id} hasReadyDocs={readyDocsCount > 0} />
+
+      {/* Care review section */}
+      <section className={styles.sectionBox}>
+        <h2 className={styles.sectionTitle}>{t('careReviewTitle')}</h2>
+        <CareReview elderId={id} />
+      </section>
 
       {/* People section */}
       <section id="people-section" className={styles.sectionBox}>

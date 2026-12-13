@@ -12,6 +12,7 @@ export function AlertProvider({ children }) {
 
   const [alerts, setAlerts] = useState([]);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [approvalBanner, setApprovalBanner] = useState(null);
 
   const fetchOpenAlerts = useCallback(async () => {
     if (!token || !user) {
@@ -51,12 +52,27 @@ export function AlertProvider({ children }) {
       });
     };
 
+    const handleNewApproval = (approval) => {
+      setApprovalBanner({
+        id: approval._id,
+        elderId: approval.elder,
+      });
+    };
+
+    const handleUpdatedApproval = () => {
+      setApprovalBanner(null);
+    };
+
     socket.on('alert:new', handleNewAlert);
     socket.on('alert:updated', handleUpdatedAlert);
+    socket.on('approval:new', handleNewApproval);
+    socket.on('approval:updated', handleUpdatedApproval);
 
     return () => {
       socket.off('alert:new', handleNewAlert);
       socket.off('alert:updated', handleUpdatedAlert);
+      socket.off('approval:new', handleNewApproval);
+      socket.off('approval:updated', handleUpdatedApproval);
     };
   }, [socket]);
 
@@ -79,7 +95,15 @@ export function AlertProvider({ children }) {
 
   return (
     <AlertContext.Provider
-      value={{ alerts, acknowledgeAlert, resolveAlert, refreshKey, fetchOpenAlerts }}
+      value={{
+        alerts,
+        acknowledgeAlert,
+        resolveAlert,
+        refreshKey,
+        fetchOpenAlerts,
+        approvalBanner,
+        dismissApprovalBanner: () => setApprovalBanner(null),
+      }}
     >
       {children}
     </AlertContext.Provider>

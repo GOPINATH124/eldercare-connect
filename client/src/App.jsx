@@ -11,6 +11,7 @@ import { FamilyToday } from './pages/family/FamilyToday';
 import { Elders } from './pages/family/Elders';
 import { ElderForm } from './pages/family/ElderForm';
 import { ElderDetail } from './pages/family/ElderDetail';
+import { AgentRun } from './pages/family/AgentRun';
 import { CaregiverTasks } from './pages/caregiver/CaregiverTasks';
 import { DoctorAppointments } from './pages/doctor/DoctorAppointments';
 import { DoctorPatients } from './pages/doctor/DoctorPatients';
@@ -81,6 +82,16 @@ export function App() {
             <ProtectedRoute allowedRoles={['family', 'admin']}>
               <AppShell>
                 <ElderForm />
+              </AppShell>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/family/elders/:id/care-review/:runId"
+          element={
+            <ProtectedRoute allowedRoles={['family', 'caregiver', 'doctor', 'admin']}>
+              <AppShell>
+                <AgentRun />
               </AppShell>
             </ProtectedRoute>
           }

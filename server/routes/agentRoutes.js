@@ -25,11 +25,10 @@ router.post(
 router.get('/elders/:id/agent/runs', checkElderAccess, getElderAgentRuns);
 router.get('/agent/runs/:id', getAgentRunById);
 
-// Human-in-the-loop approval routes
+// Human-in-the-loop approval routes (all linked roles can read; family/admin can decide)
 router.get(
   '/elders/:id/approvals',
   checkElderAccess,
-  authorizeRoles('family', 'admin'),
   getElderApprovals
 );
 router.put(
