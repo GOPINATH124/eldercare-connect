@@ -1,0 +1,42 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  align-items: center;
+}
+
+.select {
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--ink);
+  background-color: var(--paper);
+  border: 1.5px solid var(--line);
+  border-radius: var(--r-input);
+}
+
+.note {
+  font-size: 14px;
+  color: var(--ink-soft);
+  border-left: 3px solid var(--line);
+  padding-left: var(--sp-3);
+}
+
+.headline {
+  font-family: var(--font-heading);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--teal-deep);
+}
+
+.errorText {
+  color: var(--kumkum);
+  font-weight: 600;
+}

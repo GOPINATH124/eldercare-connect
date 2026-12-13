@@ -19,6 +19,7 @@ const summaryRoutes = require('./routes/summaryRoutes');
 const voiceRoutes = require('./routes/voiceRoutes');
 const documentRoutes = require('./routes/documentRoutes');
 const agentRoutes = require('./routes/agentRoutes');
+const reportRoutes = require('./routes/reportRoutes');
 const errorHandler = require('./middleware/errorHandler');
 
 const app = express();
@@ -58,6 +59,7 @@ app.use('/api', summaryRoutes);
 app.use('/api', voiceRoutes);
 app.use('/api', documentRoutes);
 app.use('/api', agentRoutes);
+app.use('/api', reportRoutes);
 
 // Central error handler (must be after all routes)
 app.use(errorHandler);

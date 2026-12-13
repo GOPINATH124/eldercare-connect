@@ -20,6 +20,7 @@ import { DocumentList } from '../../components/records/DocumentList';
 import { AskRecords } from '../../components/records/AskRecords';
 import { CareReview } from '../../components/agent/CareReview';
 import { ApprovalPanel } from '../../components/agent/ApprovalPanel';
+import { AdherenceReport } from '../../components/reports/AdherenceReport';
 import { useAuth } from '../../context/AuthContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useAlerts } from '../../context/AlertContext';
@@ -683,6 +684,14 @@ export function ElderDetail() {
         <h2 className={styles.sectionTitle}>{t('careReviewTitle')}</h2>
         <CareReview elderId={id} />
       </section>
+
+      {/* Reports section (family, doctor, admin only — hidden from caregivers) */}
+      {user && ['family', 'doctor', 'admin'].includes(user.role) && (
+        <section className={styles.sectionBox}>
+          <h2 className={styles.sectionTitle}>{t('reportsTitle')}</h2>
+          <AdherenceReport elderId={id} />
+        </section>
+      )}
 
       {/* People section */}
       <section id="people-section" className={styles.sectionBox}>

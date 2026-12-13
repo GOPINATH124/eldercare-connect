@@ -9,6 +9,7 @@ const auditLogSchema = new mongoose.Schema({
       'document_download',
       'document_delete',
       'record_question',
+      'report_download',
     ],
     required: true,
   },

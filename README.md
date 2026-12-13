@@ -129,3 +129,9 @@ When `AGENT_ENABLED=true` in `server/.env`, the Care Agent automatically investi
 - `elderId` is injected by the server context (never a model parameter).
 - Cooldown (`AGENT_COOLDOWN_MINUTES=30`), max steps (`AGENT_MAX_STEPS=6`), 30s model timeout, and approval expiry (`AGENT_APPROVAL_HOURS=24`).
 - Every model message, tool call, result, and blocked call is recorded in `AgentStep`.
+
+---
+
+## Adherence Report PDF
+- Downloadable A4 PDF (`GET /api/elders/:elderId/reports/adherence.pdf?days=7|30|90&language=en|ta`) and on-screen JSON preview (`GET /api/elders/:elderId/reports/adherence`).
+- To embed **Hind Madurai** (English + Tamil) in PDFs, place `HindMadurai-Regular.ttf` and `HindMadurai-Bold.ttf` in `server/assets/fonts/` (see [server/assets/fonts/LICENSE.txt](server/assets/fonts/LICENSE.txt)).

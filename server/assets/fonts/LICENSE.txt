@@ -1,0 +1,6 @@
+Hind Madurai Font (SIL Open Font License 1.1)
+Source: https://fonts.google.com/specimen/Hind+Madurai
+
+To embed Hind Madurai in generated PDFs (supporting both English and Tamil):
+1. Download Hind Madurai from Google Fonts.
+2. Place `HindMadurai-Regular.ttf` and `HindMadurai-Bold.ttf` in this folder (`server/assets/fonts/`).
